@@ -1,0 +1,227 @@
+{
+  "$defs": {
+    "Colour": {
+      "additionalProperties": false,
+      "properties": {
+        "contrast": {
+          "minLength": 1,
+          "title": "Contrast",
+          "type": "string"
+        },
+        "saturation": {
+          "minLength": 1,
+          "title": "Saturation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "saturation",
+        "contrast"
+      ],
+      "title": "Colour",
+      "type": "object"
+    },
+    "Lighting": {
+      "additionalProperties": false,
+      "properties": {
+        "default_environment": {
+          "minLength": 1,
+          "title": "Default Environment",
+          "type": "string"
+        },
+        "model": {
+          "minLength": 1,
+          "title": "Model",
+          "type": "string"
+        },
+        "shadows": {
+          "minLength": 1,
+          "title": "Shadows",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "default_environment",
+        "shadows"
+      ],
+      "title": "Lighting",
+      "type": "object"
+    },
+    "OverridePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "overridable_sections": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Overridable Sections",
+          "type": "array"
+        }
+      },
+      "title": "OverridePolicy",
+      "type": "object"
+    },
+    "Presentation": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_centering": {
+          "title": "Asset Centering",
+          "type": "boolean"
+        },
+        "background": {
+          "minLength": 1,
+          "title": "Background",
+          "type": "string"
+        },
+        "camera_consistency": {
+          "minLength": 1,
+          "title": "Camera Consistency",
+          "type": "string"
+        }
+      },
+      "required": [
+        "background",
+        "camera_consistency",
+        "asset_centering"
+      ],
+      "title": "Presentation",
+      "type": "object"
+    },
+    "Quality": {
+      "additionalProperties": false,
+      "properties": {
+        "consistent_scale": {
+          "title": "Consistent Scale",
+          "type": "boolean"
+        },
+        "no_unnecessary_geometry": {
+          "title": "No Unnecessary Geometry",
+          "type": "boolean"
+        },
+        "preserve_silhouette": {
+          "title": "Preserve Silhouette",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "no_unnecessary_geometry",
+        "preserve_silhouette",
+        "consistent_scale"
+      ],
+      "title": "Quality",
+      "type": "object"
+    },
+    "Shading": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_smooth_surfaces": {
+          "title": "Allow Smooth Surfaces",
+          "type": "boolean"
+        },
+        "default": {
+          "minLength": 1,
+          "title": "Default",
+          "type": "string"
+        },
+        "exaggerated_facets": {
+          "title": "Exaggerated Facets",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "default",
+        "allow_smooth_surfaces",
+        "exaggerated_facets"
+      ],
+      "title": "Shading",
+      "type": "object"
+    },
+    "VisualIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "detailing": {
+          "minLength": 1,
+          "title": "Detailing",
+          "type": "string"
+        },
+        "geometry": {
+          "minLength": 1,
+          "title": "Geometry",
+          "type": "string"
+        },
+        "proportions": {
+          "minLength": 1,
+          "title": "Proportions",
+          "type": "string"
+        },
+        "realism": {
+          "minLength": 1,
+          "title": "Realism",
+          "type": "string"
+        },
+        "visual_noise": {
+          "minLength": 1,
+          "title": "Visual Noise",
+          "type": "string"
+        }
+      },
+      "required": [
+        "realism",
+        "geometry",
+        "visual_noise",
+        "proportions",
+        "detailing"
+      ],
+      "title": "VisualIdentity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "colour": {
+      "$ref": "#/$defs/Colour"
+    },
+    "lighting": {
+      "$ref": "#/$defs/Lighting"
+    },
+    "override_policy": {
+      "$ref": "#/$defs/OverridePolicy"
+    },
+    "presentation": {
+      "$ref": "#/$defs/Presentation"
+    },
+    "quality": {
+      "$ref": "#/$defs/Quality"
+    },
+    "shading": {
+      "$ref": "#/$defs/Shading"
+    },
+    "style_id": {
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Style Id",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "visual_identity": {
+      "$ref": "#/$defs/VisualIdentity"
+    }
+  },
+  "required": [
+    "style_id",
+    "version",
+    "visual_identity",
+    "shading",
+    "colour",
+    "lighting",
+    "presentation",
+    "quality"
+  ],
+  "title": "GlobalStyle",
+  "type": "object"
+}

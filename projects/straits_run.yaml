@@ -1,0 +1,9 @@
+# STRAITS RUN project layer. May override export settings only; never the global visual identity.
+layer: project
+name: straits_run
+display_name: STRAITS RUN
+sections:
+  export:
+    formats:
+      - glb
+    metres_per_unit: 1.0

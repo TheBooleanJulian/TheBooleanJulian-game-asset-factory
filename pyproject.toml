@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tbj-game-asset-factory"
+version = "0.1.0"
+description = "Standardised 2D and 3D game asset production for TheBooleanJulian's games."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9",
+    "PyYAML>=6.0",
+    "SQLAlchemy>=2.0",
+    "alembic>=1.13",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[project.scripts]
+tbj-assets = "tbj_asset_factory.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tbj_asset_factory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["external: calls paid or external services; opt-in only, never run by default"]
+addopts = "-m 'not external'"

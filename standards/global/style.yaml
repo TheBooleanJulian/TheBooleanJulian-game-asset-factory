@@ -1,0 +1,41 @@
+# Global Style DNA. Shared by every asset category and game.
+# Sections listed below are LOCKED: no dimension, category or project layer may override them.
+# Only sections named in override_policy.overridable_sections may be set by lower layers.
+style_id: tbj_game_style
+version: 1.0.0
+
+override_policy:
+  overridable_sections:
+    - geometry
+    - export
+
+visual_identity:
+  realism: stylised_realism
+  geometry: simplified
+  visual_noise: low
+  proportions: realistic
+  detailing: selective
+
+shading:
+  default: flat
+  allow_smooth_surfaces: true
+  exaggerated_facets: false
+
+colour:
+  saturation: controlled
+  contrast: medium
+
+lighting:
+  model: physically_based
+  default_environment: neutral
+  shadows: enabled
+
+presentation:
+  background: neutral_grey
+  camera_consistency: strict
+  asset_centering: true
+
+quality:
+  no_unnecessary_geometry: true
+  preserve_silhouette: true
+  consistent_scale: true
