@@ -78,8 +78,25 @@ Every file is also recorded in the `artifacts` table against the asset version.
 Batch reports go to `output/batches/<batch_id>.json`. They are not stored in the database yet; a `batches` table
 arrives with the job system in Milestone 3.
 
+## Milestone 2 additions
+
+- **blender/runner.py**: finds Blender (`TBJ_BLENDER`, then PATH) and runs a script in factory-startup mode with a
+  JSON parameter file and a timeout. Failures come back as `BlenderError` with the end of the log.
+- **blender/scripts/**: `build_vehicle.py` assembles the model and exports `.blend` and `.glb`; `render_views.py`
+  renders the six views with Cycles on the CPU. Both import geometry from **blender/modules/** (body, wheels, details).
+- **pipelines/vehicle/geometry.py**: refuses unresearched dimensions, builds and renders, then runs the checks in
+  **validators/geometry.py**. Outputs go under `output/<asset>/v<N>/geometry/` with `geometry_report.json`.
+- **providers/render.py**: `RenderedViewProvider` serves the renders through the existing `ImageProvider` interface,
+  so the reference stage is unchanged.
+
+The geometry cache key covers the Blender scripts, modules and material library, so changing any of them gives
+new outputs for a new version, never a silent reuse.
+
+Outputs for a version are immutable: rerunning with the same inputs returns `cached`; different inputs for the same
+version are refused. The `artifacts` table rejects a changed hash for an existing path.
+
 ## Not yet built
 
 - Job queue, DAG executor, state machine, and the `jobs`, `job_stages` writers (tables exist)
-- Vision review, Blender, rendering, export, publishing, API, dashboard
+- Vision review, Godot GLB import check, export, publishing, API, dashboard
 - Real providers (only mock adapters exist)

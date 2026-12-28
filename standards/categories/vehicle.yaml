@@ -15,6 +15,9 @@ sections:
           radial_segments: 8
           separate_meshes: true
         flat_shading: true
+        # Modelling proportions, not researched facts. Confirm before relying on them for a real vehicle.
+        wheel_radius_fraction_of_height: 0.4
+        wheel_width_fraction_of_radius: 0.4
   reference:
     canvas_width: 2400
     canvas_height: 1600

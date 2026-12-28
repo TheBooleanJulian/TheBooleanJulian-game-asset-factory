@@ -1,0 +1,9 @@
+{
+  "_note": "Neutral placeholder materials for development. Not brand colours: brand values are not defined yet (brief section 5).",
+  "body_paint": {"colour": [0.45, 0.46, 0.5], "roughness": 0.45, "metallic": 0.0},
+  "glass": {"colour": [0.12, 0.16, 0.2], "roughness": 0.05, "metallic": 0.0},
+  "rubber": {"colour": [0.04, 0.04, 0.04], "roughness": 0.9, "metallic": 0.0},
+  "chrome_trim": {"colour": [0.75, 0.75, 0.75], "roughness": 0.15, "metallic": 1.0},
+  "headlight": {"colour": [0.95, 0.95, 0.9], "roughness": 0.2, "metallic": 0.0},
+  "taillight": {"colour": [0.7, 0.05, 0.05], "roughness": 0.3, "metallic": 0.0}
+}

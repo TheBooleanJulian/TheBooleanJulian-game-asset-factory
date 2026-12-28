@@ -41,12 +41,16 @@ image is a placeholder.
 
 ## Milestone 2: Procedural Blender vehicle generator
 
-- [ ] Blender background execution wrapper (Blender not installed on the development machine)
-- [ ] Body-shell, wheel, window, light and detail modules
-- [ ] Material library and camera/render templates
-- [ ] `.blend` and `.glb` export
-- [ ] Geometry validation
-- [ ] Godot GLB import check
+- [x] Blender background execution wrapper (`blender/runner.py`, Blender 5.x via `TBJ_BLENDER` or PATH)
+- [x] Body-shell, wheel, light and detail modules (`blender/modules/`). Window glass is a cabin material slot, not a separate mesh.
+- [x] Material library (`blender/materials/library.json`, neutral placeholders) and camera/render templates (`blender/scripts/render_views.py`)
+- [x] `.blend` and `.glb` export (`geometry build`)
+- [x] Geometry validation (`validators/geometry.py`): triangle budget, wheel count, mirror symmetry, size against researched dimensions, material coverage
+- [ ] Godot GLB import check: not done. Godot is not installed on the development machine.
+
+Acceptance: a vehicle with researched dimensions builds, exports and passes checks; a specification with unknown dimensions is refused, never guessed. Reference views then come from the renders (`reference generate --from-renders`). Tested in `tests/integration/test_geometry.py` (runs when Blender is configured) and `tests/unit/test_geometry_checks.py`.
+
+Limits: the tyres are solid cylinders, so the rims are hidden inside them. The wheel radius and width are modelling proportions in `standards/categories/vehicle.yaml`, not researched facts.
 
 ## Milestone 3: Orchestration and QA
 

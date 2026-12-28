@@ -8,10 +8,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from tbj_asset_factory.blender.runner import BlenderRunner
 from tbj_asset_factory.config import Settings
 from tbj_asset_factory.contracts.vehicle import VehicleSpec
 from tbj_asset_factory.core.registry import ValidatedAsset, register_submission, validate_submission
+from tbj_asset_factory.pipelines.vehicle.geometry import generate_geometry
 from tbj_asset_factory.pipelines.vehicle.reference import generate_reference, load_layout
+from tbj_asset_factory.pipelines.vehicle.specification import load_profile
 from tbj_asset_factory.pipelines.vehicle.research import run_research
 from tbj_asset_factory.providers.registry import ProviderSet
 from tbj_asset_factory.storage.repository import ArtifactRecord, AssetRepository
@@ -113,3 +116,51 @@ def _produce(
     )
     status = outcome.status if outcome.review_status == "pass" else "review_failed"
     return spec.asset_id, version_number, status, len(outcome.files)
+
+
+def produce_geometry(
+    settings: Settings,
+    repository: AssetRepository,
+    runner: BlenderRunner,
+    asset_id: str,
+) -> tuple[int, str, int]:
+    """Build, export and check the model for the latest version, and record its outputs.
+
+    Returns (version_number, status, file_count) where status is 'generated', 'cached' or 'review_failed'.
+    """
+    stored = repository.latest_version(asset_id)
+    if stored is None:
+        raise ProductionError(f"no asset named '{asset_id}' (or it has no versions)")
+    validated = validate_submission(settings, stored.spec, stored.project)
+    if validated.style.content_hash != stored.resolved_style_hash:
+        raise ProductionError(
+            f"the style or layout has changed since {asset_id} v{stored.version_number} was registered; "
+            "register the specification again to create a new version"
+        )
+    spec = validated.spec
+    if not isinstance(spec, VehicleSpec):
+        raise ProductionError("only vehicle specifications have a geometry pipeline so far")
+
+    layout = load_layout(validated.style)
+    outcome = generate_geometry(
+        runner=runner,
+        output_root=settings.output_dir,
+        asset_id=spec.asset_id,
+        version_number=stored.version_number,
+        spec=spec,
+        profile=load_profile(validated.style, spec.geometry_profile),
+        pipeline_version=validated.pipeline_version,
+        box=layout.view_box,
+        background=[channel / 255 for channel in layout.background_rgb],
+        views=[view.value for view in layout.view_order],
+    )
+    repository.record_artifacts(
+        spec.asset_id,
+        stored.version_number,
+        [
+            ArtifactRecord(kind=item.kind, relative_path=item.relative_path, sha256=item.sha256, size_bytes=item.size_bytes)
+            for item in outcome.files
+        ],
+    )
+    status = outcome.status if outcome.review_status == "pass" else "review_failed"
+    return stored.version_number, status, len(outcome.files)
