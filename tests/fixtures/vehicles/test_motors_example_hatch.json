@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "vehicle_test_motors_example_hatch",
+  "manufacturer": "Test Motors",
+  "model": "Example Hatch",
+  "generation": null,
+  "year_range": {"start": 2020, "end": null},
+  "body_type": "hatchback",
+  "sources": [
+    {
+      "source_id": "synthetic_values",
+      "kind": "user_provided",
+      "note": "Synthetic values for automated tests only. Not a real vehicle."
+    }
+  ],
+  "dimensions_m": {
+    "length": {"value": 3.9, "confidence": "medium", "source_ids": ["synthetic_values"]},
+    "width": {"value": 1.7, "confidence": "medium", "source_ids": ["synthetic_values"]},
+    "height": {"value": 1.5, "confidence": "medium", "source_ids": ["synthetic_values"]},
+    "wheelbase": {"value": 2.5, "confidence": "medium", "source_ids": ["synthetic_values"]},
+    "track_width": {"value": 1.45, "confidence": "medium", "source_ids": ["synthetic_values"]}
+  },
+  "geometry_profile": "vehicle-default",
+  "symmetry": {"axis": "X", "required": true, "exceptions": []},
+  "wheels": {"count": 4, "drive": "FWD"},
+  "reference_views": [
+    "front_ortho",
+    "rear_ortho",
+    "left_ortho",
+    "right_ortho",
+    "top_ortho",
+    "perspective"
+  ],
+  "material_slots": ["body_paint", "glass", "rubber", "headlight", "taillight", "chrome_trim", "interior"],
+  "game_scale": {"units": "metres", "up_axis": "Y", "forward_axis": "-Z"},
+  "export_targets": ["blend", "glb", "reference_sheet", "thumbnail", "specification", "manifest", "qa_report"],
+  "notes": ["Test fixture only."],
+  "unresolved_questions": []
+}

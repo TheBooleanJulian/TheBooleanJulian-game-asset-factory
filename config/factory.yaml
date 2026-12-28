@@ -1,0 +1,8 @@
+# Factory-wide settings. Versions here are recorded in every asset version and manifest.
+factory:
+  name: tbj-game-asset-factory
+  version: 0.1.0
+
+pipelines:
+  vehicle:
+    version: 0.1.0

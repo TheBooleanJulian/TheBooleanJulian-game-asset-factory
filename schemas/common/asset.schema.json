@@ -1,0 +1,271 @@
+{
+  "$defs": {
+    "AssetStatus": {
+      "enum": [
+        "queued",
+        "researching",
+        "specifying",
+        "generating",
+        "validating",
+        "awaiting_approval",
+        "approved",
+        "publishing",
+        "published",
+        "revision_required",
+        "failed",
+        "cancelled"
+      ],
+      "title": "AssetStatus",
+      "type": "string"
+    },
+    "Autonomy": {
+      "enum": [
+        "assisted",
+        "supervised",
+        "autonomous"
+      ],
+      "title": "Autonomy",
+      "type": "string"
+    },
+    "Deliverable": {
+      "enum": [
+        "reference_sheet",
+        "blend",
+        "glb",
+        "thumbnail",
+        "specification",
+        "manifest",
+        "qa_report"
+      ],
+      "title": "Deliverable",
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "ProductionPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "autonomy": {
+          "$ref": "#/$defs/Autonomy",
+          "default": "assisted"
+        },
+        "pipeline": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Pipeline",
+          "type": "string"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority",
+          "default": "normal"
+        }
+      },
+      "required": [
+        "pipeline"
+      ],
+      "title": "ProductionPolicy",
+      "type": "object"
+    },
+    "SourceKind": {
+      "enum": [
+        "official",
+        "catalogue",
+        "user_provided",
+        "web",
+        "generated"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "licence": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licence"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "retrieved_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved On"
+        },
+        "source_id": {
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https?://\\S+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "source_id",
+        "kind"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    },
+    "StyleRef": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Profile",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "version"
+      ],
+      "title": "StyleRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The category-independent record of an asset. Every category produces one.",
+  "properties": {
+    "asset_id": {
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$",
+      "title": "Asset Id",
+      "type": "string"
+    },
+    "category": {
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "title": "Category",
+      "type": "string"
+    },
+    "deliverables": {
+      "items": {
+        "$ref": "#/$defs/Deliverable"
+      },
+      "minItems": 1,
+      "title": "Deliverables",
+      "type": "array"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "production": {
+      "$ref": "#/$defs/ProductionPolicy"
+    },
+    "project": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Project"
+    },
+    "provenance": {
+      "items": {
+        "$ref": "#/$defs/SourceReference"
+      },
+      "title": "Provenance",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/AssetStatus",
+      "default": "queued"
+    },
+    "style": {
+      "$ref": "#/$defs/StyleRef"
+    },
+    "subcategory": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subcategory"
+    }
+  },
+  "required": [
+    "asset_id",
+    "name",
+    "category",
+    "style",
+    "production",
+    "deliverables"
+  ],
+  "title": "AssetRecord",
+  "type": "object"
+}

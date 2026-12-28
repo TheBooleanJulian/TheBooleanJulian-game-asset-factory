@@ -1,0 +1,6 @@
+# Local storage. Paths are relative to the repository root.
+# Override the database with the TBJ_FACTORY_DATABASE environment variable.
+database:
+  path: data/factory.db
+
+assets_root: assets

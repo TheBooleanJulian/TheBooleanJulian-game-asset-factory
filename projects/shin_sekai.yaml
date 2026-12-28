@@ -1,0 +1,9 @@
+# SHIN SEKAI project layer. May override export settings only; never the global visual identity.
+layer: project
+name: shin_sekai
+display_name: SHIN SEKAI
+sections:
+  export:
+    formats:
+      - glb
+    metres_per_unit: 1.0

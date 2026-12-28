@@ -1,0 +1,17 @@
+# Category layer for vehicles. Sets technical defaults; cannot change the global visual identity.
+layer: category
+name: vehicle
+dimension: "3d"
+sections:
+  geometry:
+    profiles:
+      vehicle-default:
+        triangle_budget:
+          min: 400
+          target: 600
+          max: 800
+        wheels:
+          count: 4
+          radial_segments: 8
+          separate_meshes: true
+        flat_shading: true
