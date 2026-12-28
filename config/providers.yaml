@@ -1,0 +1,12 @@
+# Provider selection. Adapters live in src/tbj_asset_factory/providers/.
+# Only "mock" exists so far. Add a real adapter there, then name it here.
+# API keys are never stored in this file: adapters read their own environment variables.
+research:
+  provider: mock
+
+image_generation:
+  provider: mock
+
+retries:
+  attempts: 3
+  backoff_seconds: 0.5

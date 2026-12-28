@@ -7,12 +7,15 @@ name = "tbj-game-asset-factory"
 version = "0.1.0"
 description = "Standardised 2D and 3D game asset production for TheBooleanJulian's games."
 readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE", "COMMERCIAL-LICENSE.md"]
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.9",
     "PyYAML>=6.0",
     "SQLAlchemy>=2.0",
     "alembic>=1.13",
+    "Pillow>=11.0",
 ]
 
 [dependency-groups]

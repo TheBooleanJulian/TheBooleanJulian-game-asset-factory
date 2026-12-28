@@ -15,3 +15,18 @@ sections:
           radial_segments: 8
           separate_meshes: true
         flat_shading: true
+  reference:
+    canvas_width: 2400
+    canvas_height: 1600
+    margin_px: 40
+    columns: 3
+    rows: 2
+    label_height_px: 48
+    background: "#808080"
+    view_order:
+      - front_ortho
+      - rear_ortho
+      - left_ortho
+      - right_ortho
+      - top_ortho
+      - perspective

@@ -46,6 +46,7 @@ class DatabaseConfig(_ConfigModel):
 class StorageConfig(_ConfigModel):
     database: DatabaseConfig
     assets_root: str = "assets"
+    output_root: str = "output"
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,7 @@ class Settings:
     standards_dir: Path
     projects_dir: Path
     assets_dir: Path
+    output_dir: Path
     schemas_dir: Path
 
     def pipeline_version(self, pipeline: str) -> str:
@@ -70,8 +72,8 @@ class Settings:
     @classmethod
     def load(cls, root: Path | None = None) -> Settings:
         base = _find_root(root).resolve()
-        factory = FactoryConfig.model_validate(_read_yaml(base / "config" / "factory.yaml"))
-        storage = StorageConfig.model_validate(_read_yaml(base / "config" / "storage.yaml"))
+        factory = FactoryConfig.model_validate(read_yaml(base / "config" / "factory.yaml"))
+        storage = StorageConfig.model_validate(read_yaml(base / "config" / "storage.yaml"))
 
         database = os.environ.get(DATABASE_ENV) or storage.database.path
         database_path = Path(database)
@@ -86,6 +88,7 @@ class Settings:
             standards_dir=base / "standards",
             projects_dir=base / "projects",
             assets_dir=base / storage.assets_root,
+            output_dir=base / storage.output_root,
             schemas_dir=base / "schemas",
         )
 
@@ -105,7 +108,7 @@ def _find_root(explicit: Path | None) -> Path:
     )
 
 
-def _read_yaml(path: Path) -> dict[str, Any]:
+def read_yaml(path: Path) -> dict[str, Any]:
     if not path.is_file():
         raise ConfigError(f"missing configuration file: {path}")
     try:

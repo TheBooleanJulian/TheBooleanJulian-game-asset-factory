@@ -1,0 +1,4 @@
+Orthographic {view} view of a {manufacturer} {model} ({generation}), body type: {body_type}.
+Flat-shaded, low-poly vehicle reference. Full vehicle visible, centred, consistent scale.
+Plain neutral background {background}. Lighting even, no shadows on the ground.
+No logos, badges, text, people, scenery or decorative additions. Show only the vehicle.
