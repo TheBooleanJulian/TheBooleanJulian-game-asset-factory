@@ -22,15 +22,22 @@ style, create an immutable version, run tests without credentials. **All met.** 
 
 ## Milestone 1: Vehicle reference pipeline
 
-- [ ] Vehicle research input format and research output contract
-- [ ] Prompt templates and provider interface, with a mock provider
-- [ ] Fixed reference-sheet composition (Pillow)
-- [ ] Image processing and naming
-- [ ] Batch submission
-- [ ] Visual review outputs
+- [x] Vehicle research input format and research output contract (`contracts/research.py`)
+- [x] Prompt templates (`intelligence/prompts`, versioned) and provider interfaces with retries (`providers/base.py`)
+- [x] Mock providers (`providers/mock.py`): placeholder images and no factual claims
+- [x] Fixed reference-sheet composition (Pillow): fixed canvas, grid, margins, labels, neutral background
+- [x] Image processing and deterministic naming (`processors/image.py`, `output/<asset>/v<N>/reference/`)
+- [x] Batch submission (`batch submit`, YAML manifest; one failing item does not stop the batch)
+- [x] Visual review outputs: deterministic findings (size, blank view, duplicate view, sheet size) in `review.json`
+- [x] Outputs recorded as `artifacts` rows against the asset version, with a manifest
+- [ ] Vision-model review: deferred until a vision provider is chosen (advisory only, per brief §9G)
 
-Blocked on: choosing a research/image provider (brief §11 requires evaluating cost and API before integrating).
-Until then the pipeline runs against fixtures.
+Acceptance: a batch of 10 vehicle specifications produces consistent sheets; required views and file dimensions are
+validated; outputs are tied to the asset version; provenance is recorded. **Met** in
+`tests/integration/test_batch.py` (10 items, rerun is cached, 3 bad items reported without stopping the rest).
+
+Still blocked on a real provider: brief §11 requires evaluating cost and API before integrating one. Until then every
+image is a placeholder.
 
 ## Milestone 2: Procedural Blender vehicle generator
 

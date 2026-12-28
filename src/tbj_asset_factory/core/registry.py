@@ -14,6 +14,7 @@ from tbj_asset_factory.contracts.vehicle import VehicleSpec
 from tbj_asset_factory.core.ids import category_of
 from tbj_asset_factory.core.style_resolver import ResolvedStyle
 from tbj_asset_factory.core.styles import global_style_hash, load_global_style, resolve_for
+from tbj_asset_factory.pipelines.vehicle import reference as vehicle_reference
 from tbj_asset_factory.pipelines.vehicle import specification as vehicle
 from tbj_asset_factory.storage.repository import AssetRepository, RegistrationResult, VersionSubmission
 
@@ -44,12 +45,16 @@ class CategoryBinding:
     describe: Callable[[Any, ResolvedStyle], list[str]]
 
 
+def _vehicle_style_checks(style: ResolvedStyle) -> list[str]:
+    return [*vehicle.check_style_profiles(style), *vehicle_reference.check_layout(style)]
+
+
 BINDINGS: dict[str, CategoryBinding] = {
     vehicle.CATEGORY: CategoryBinding(
         pipeline=vehicle.PIPELINE,
         spec_model=VehicleSpec,
         check=vehicle.check_against_style,
-        check_style=vehicle.check_style_profiles,
+        check_style=_vehicle_style_checks,
         to_record=vehicle.to_asset_record,
         describe=vehicle.describe,
     ),

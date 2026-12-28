@@ -13,6 +13,7 @@ dependencies = [
     "PyYAML>=6.0",
     "SQLAlchemy>=2.0",
     "alembic>=1.13",
+    "Pillow>=11.0",
 ]
 
 [dependency-groups]

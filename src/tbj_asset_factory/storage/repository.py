@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from tbj_asset_factory.contracts.common import AssetRecord
 from tbj_asset_factory.core.canonical import canonical_json, content_hash
 from tbj_asset_factory.core.clock import utc_now
-from tbj_asset_factory.storage.tables import AssetRow, AssetVersionRow, ProjectRow, StyleVersionRow
+from tbj_asset_factory.storage.tables import ArtifactRow, AssetRow, AssetVersionRow, ProjectRow, StyleVersionRow
 
 
 class RepositoryError(ValueError):
@@ -107,6 +107,23 @@ class AssetView:
                 for version in self.versions
             ],
         }
+
+
+@dataclass(frozen=True)
+class StoredVersion:
+    asset_id: str
+    version_number: int
+    spec: dict[str, Any]
+    resolved_style_hash: str
+    project: str | None
+
+
+@dataclass(frozen=True)
+class ArtifactRecord:
+    kind: str
+    relative_path: str
+    sha256: str
+    size_bytes: int
 
 
 @dataclass(frozen=True)
@@ -293,6 +310,88 @@ class AssetRepository:
                     )
                 )
             return summaries
+
+    def latest_version(self, asset_id: str) -> StoredVersion | None:
+        with self._sessions() as session:
+            asset = session.get(AssetRow, asset_id)
+            if asset is None:
+                return None
+            version = session.scalars(
+                select(AssetVersionRow)
+                .where(AssetVersionRow.asset_id == asset_id)
+                .order_by(AssetVersionRow.version_number.desc())
+                .limit(1)
+            ).first()
+            if version is None:
+                return None
+            return StoredVersion(
+                asset_id=asset_id,
+                version_number=version.version_number,
+                spec=json.loads(version.spec_json),
+                resolved_style_hash=version.resolved_style_hash,
+                project=asset.project_slug,
+            )
+
+    def record_artifacts(self, asset_id: str, version_number: int, artifacts: Iterable[ArtifactRecord]) -> int:
+        """Attach output files to a version. Re-recording identical files is a no-op; changed content is refused."""
+        now = utc_now()
+        added = 0
+        with self._sessions.begin() as session:
+            version_id = self._version_id(session, asset_id, version_number)
+            for artifact in artifacts:
+                existing = session.scalars(
+                    select(ArtifactRow).where(
+                        ArtifactRow.asset_version_id == version_id,
+                        ArtifactRow.relative_path == artifact.relative_path,
+                    )
+                ).first()
+                if existing is not None:
+                    if existing.sha256 != artifact.sha256:
+                        raise RepositoryError(
+                            f"{artifact.relative_path} is already recorded for {asset_id} v{version_number} "
+                            "with different content; outputs are immutable"
+                        )
+                    continue
+                session.add(
+                    ArtifactRow(
+                        asset_version_id=version_id,
+                        job_id=None,
+                        kind=artifact.kind,
+                        relative_path=artifact.relative_path,
+                        sha256=artifact.sha256,
+                        size_bytes=artifact.size_bytes,
+                        created_at=now,
+                    )
+                )
+                added += 1
+        return added
+
+    def list_artifacts(self, asset_id: str, version_number: int) -> list[ArtifactRecord]:
+        with self._sessions() as session:
+            version_id = self._version_id(session, asset_id, version_number)
+            rows = session.scalars(
+                select(ArtifactRow).where(ArtifactRow.asset_version_id == version_id).order_by(ArtifactRow.relative_path)
+            ).all()
+            return [
+                ArtifactRecord(
+                    kind=row.kind,
+                    relative_path=row.relative_path,
+                    sha256=row.sha256,
+                    size_bytes=row.size_bytes,
+                )
+                for row in rows
+            ]
+
+    def _version_id(self, session: Session, asset_id: str, version_number: int) -> int:
+        version = session.scalars(
+            select(AssetVersionRow).where(
+                AssetVersionRow.asset_id == asset_id,
+                AssetVersionRow.version_number == version_number,
+            )
+        ).first()
+        if version is None:
+            raise RepositoryError(f"no version {version_number} for asset '{asset_id}'")
+        return version.id
 
     def _ensure_style_version(self, session: Session, style_id: str, version: str, content_hash_value: str) -> None:
         row = session.get(StyleVersionRow, (style_id, version))
