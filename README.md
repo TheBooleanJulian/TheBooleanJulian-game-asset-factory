@@ -103,6 +103,9 @@ OpenCV, FastAPI and provider SDKs are not added yet; they arrive with the milest
 
 ## Licence
 
-Not yet decided. Do not publish this repository publicly until one is chosen.
+Dual licensed:
+
+- **Open source:** [GNU Affero General Public License v3](LICENSE) (AGPL-3.0-only), free for everyone.
+- **Commercial:** a separate licence for organisations that cannot meet AGPL terms. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 
 Built by TheBooleanJulian
