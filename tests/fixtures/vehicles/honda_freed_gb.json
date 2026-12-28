@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "vehicle_honda_freed_gb",
+  "manufacturer": "Honda",
+  "model": "Freed",
+  "generation": "GB",
+  "year_range": null,
+  "body_type": "mpv",
+  "sources": [
+    {
+      "source_id": "fixture_placeholder",
+      "kind": "user_provided",
+      "note": "Fixture only: no researched references yet. Replace before any production run."
+    }
+  ],
+  "dimensions_m": {
+    "length": {"value": null, "confidence": "unknown", "source_ids": []},
+    "width": {"value": null, "confidence": "unknown", "source_ids": []},
+    "height": {"value": null, "confidence": "unknown", "source_ids": []},
+    "wheelbase": {"value": null, "confidence": "unknown", "source_ids": []},
+    "track_width": {"value": null, "confidence": "unknown", "source_ids": []}
+  },
+  "geometry_profile": "vehicle-default",
+  "symmetry": {"axis": "X", "required": true, "exceptions": []},
+  "wheels": {"count": 4, "drive": "unknown"},
+  "reference_views": [
+    "front_ortho",
+    "rear_ortho",
+    "left_ortho",
+    "right_ortho",
+    "top_ortho",
+    "perspective"
+  ],
+  "material_slots": [
+    "body_paint",
+    "glass",
+    "rubber",
+    "headlight",
+    "taillight",
+    "chrome_trim",
+    "interior"
+  ],
+  "game_scale": {"units": "metres", "up_axis": "Y", "forward_axis": "-Z"},
+  "export_targets": [
+    "blend",
+    "glb",
+    "reference_sheet",
+    "thumbnail",
+    "specification",
+    "manifest",
+    "qa_report"
+  ],
+  "notes": [],
+  "unresolved_questions": [
+    "Confirm generation years and dimensions from real references before modelling."
+  ]
+}

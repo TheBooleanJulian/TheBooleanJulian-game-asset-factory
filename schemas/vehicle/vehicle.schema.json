@@ -1,0 +1,447 @@
+{
+  "$defs": {
+    "BodyType": {
+      "enum": [
+        "hatchback",
+        "sedan",
+        "mpv",
+        "suv",
+        "estate",
+        "coupe",
+        "convertible",
+        "pickup",
+        "van",
+        "other"
+      ],
+      "title": "BodyType",
+      "type": "string"
+    },
+    "Deliverable": {
+      "enum": [
+        "reference_sheet",
+        "blend",
+        "glb",
+        "thumbnail",
+        "specification",
+        "manifest",
+        "qa_report"
+      ],
+      "title": "Deliverable",
+      "type": "string"
+    },
+    "GameScale": {
+      "additionalProperties": false,
+      "properties": {
+        "forward_axis": {
+          "const": "-Z",
+          "default": "-Z",
+          "title": "Forward Axis",
+          "type": "string"
+        },
+        "units": {
+          "const": "metres",
+          "default": "metres",
+          "title": "Units",
+          "type": "string"
+        },
+        "up_axis": {
+          "const": "Y",
+          "default": "Y",
+          "title": "Up Axis",
+          "type": "string"
+        }
+      },
+      "title": "GameScale",
+      "type": "object"
+    },
+    "MaterialSlot": {
+      "enum": [
+        "body_paint",
+        "glass",
+        "rubber",
+        "headlight",
+        "taillight",
+        "chrome_trim",
+        "interior"
+      ],
+      "title": "MaterialSlot",
+      "type": "string"
+    },
+    "Measurement": {
+      "additionalProperties": false,
+      "description": "One researched value in metres. A null value must be marked unknown; it is never invented.",
+      "properties": {
+        "confidence": {
+          "default": "unknown",
+          "enum": [
+            "high",
+            "medium",
+            "low",
+            "unknown"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "Measurement",
+      "type": "object"
+    },
+    "ReferenceView": {
+      "enum": [
+        "front_ortho",
+        "rear_ortho",
+        "left_ortho",
+        "right_ortho",
+        "top_ortho",
+        "perspective"
+      ],
+      "title": "ReferenceView",
+      "type": "string"
+    },
+    "SourceKind": {
+      "enum": [
+        "official",
+        "catalogue",
+        "user_provided",
+        "web",
+        "generated"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "licence": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licence"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "retrieved_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved On"
+        },
+        "source_id": {
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https?://\\S+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "source_id",
+        "kind"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    },
+    "SymmetryRule": {
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "const": "X",
+          "default": "X",
+          "title": "Axis",
+          "type": "string"
+        },
+        "exceptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Exceptions",
+          "type": "array"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "title": "SymmetryRule",
+      "type": "object"
+    },
+    "VehicleDimensions": {
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "$ref": "#/$defs/Measurement"
+        },
+        "length": {
+          "$ref": "#/$defs/Measurement"
+        },
+        "track_width": {
+          "$ref": "#/$defs/Measurement"
+        },
+        "wheelbase": {
+          "$ref": "#/$defs/Measurement"
+        },
+        "width": {
+          "$ref": "#/$defs/Measurement"
+        }
+      },
+      "required": [
+        "length",
+        "width",
+        "height",
+        "wheelbase",
+        "track_width"
+      ],
+      "title": "VehicleDimensions",
+      "type": "object"
+    },
+    "WheelConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 4,
+          "maximum": 16,
+          "minimum": 2,
+          "title": "Count",
+          "type": "integer"
+        },
+        "drive": {
+          "default": "unknown",
+          "enum": [
+            "FWD",
+            "RWD",
+            "AWD",
+            "4WD",
+            "unknown"
+          ],
+          "title": "Drive",
+          "type": "string"
+        }
+      },
+      "title": "WheelConfiguration",
+      "type": "object"
+    },
+    "YearRange": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "anyOf": [
+            {
+              "maximum": 2100,
+              "minimum": 1886,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "start": {
+          "maximum": 2100,
+          "minimum": 1886,
+          "title": "Start",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start"
+      ],
+      "title": "YearRange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "asset_id": {
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$",
+      "title": "Asset Id",
+      "type": "string"
+    },
+    "body_type": {
+      "$ref": "#/$defs/BodyType"
+    },
+    "dimensions_m": {
+      "$ref": "#/$defs/VehicleDimensions"
+    },
+    "export_targets": {
+      "items": {
+        "$ref": "#/$defs/Deliverable"
+      },
+      "minItems": 1,
+      "title": "Export Targets",
+      "type": "array"
+    },
+    "game_scale": {
+      "$ref": "#/$defs/GameScale"
+    },
+    "generation": {
+      "anyOf": [
+        {
+          "maxLength": 40,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Generation"
+    },
+    "geometry_profile": {
+      "default": "vehicle-default",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "title": "Geometry Profile",
+      "type": "string"
+    },
+    "manufacturer": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Manufacturer",
+      "type": "string"
+    },
+    "material_slots": {
+      "items": {
+        "$ref": "#/$defs/MaterialSlot"
+      },
+      "minItems": 1,
+      "title": "Material Slots",
+      "type": "array"
+    },
+    "model": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Model",
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "reference_views": {
+      "items": {
+        "$ref": "#/$defs/ReferenceView"
+      },
+      "title": "Reference Views",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceReference"
+      },
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "symmetry": {
+      "$ref": "#/$defs/SymmetryRule"
+    },
+    "unresolved_questions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Questions",
+      "type": "array"
+    },
+    "wheels": {
+      "$ref": "#/$defs/WheelConfiguration"
+    },
+    "year_range": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/YearRange"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "asset_id",
+    "manufacturer",
+    "model",
+    "body_type",
+    "sources",
+    "dimensions_m",
+    "material_slots",
+    "export_targets"
+  ],
+  "title": "VehicleSpec",
+  "type": "object"
+}

@@ -1,0 +1,9 @@
+# Dimension layer for 3D assets. Applies to every 3D category before the category layer.
+layer: dimension
+name: "3d"
+sections:
+  geometry:
+    units: metres
+    up_axis: "Y"
+    forward_axis: "-Z"
+    dimension_tolerance_percent: 5
