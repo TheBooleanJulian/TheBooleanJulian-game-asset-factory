@@ -19,6 +19,8 @@ from tbj_asset_factory.core.registry import (
     register_submission,
     validate_submission,
 )
+from tbj_asset_factory.core.batch import load_manifest, run_batch
+from tbj_asset_factory.core.production import ProductionError, produce_latest_reference
 from tbj_asset_factory.core.style_resolver import StyleResolutionError
 from tbj_asset_factory.core.styles import (
     StyleFileError,
@@ -29,6 +31,7 @@ from tbj_asset_factory.core.styles import (
     load_projects,
     resolve_for,
 )
+from tbj_asset_factory.providers.registry import load_providers
 from tbj_asset_factory.storage.database import create_sqlite_engine, migrate
 from tbj_asset_factory.storage.repository import AssetRepository, ProjectSnapshot, RepositoryError
 
@@ -60,6 +63,16 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("asset_id")
     actions.add_parser("list", help="list registered assets")
 
+    reference = commands.add_parser("reference", help="reference views and sheets")
+    reference_actions = reference.add_subparsers(dest="action", required=True)
+    generate = reference_actions.add_parser("generate", help="produce references for an asset's latest version")
+    generate.add_argument("asset_id")
+
+    batch = commands.add_parser("batch", help="batch runs")
+    batch_actions = batch.add_subparsers(dest="action", required=True)
+    submit = batch_actions.add_parser("submit", help="register and produce every spec listed in a batch manifest")
+    submit.add_argument("manifest", type=Path)
+
     commands.add_parser("schemas", help="export JSON Schema files").add_subparsers(
         dest="action", required=True
     ).add_parser("export", help="write schemas/ from the Pydantic contracts")
@@ -72,7 +85,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         settings = Settings.load(args.root)
         return _dispatch(args, settings)
-    except (ConfigError, StyleFileError, StyleResolutionError, RegistryError, RepositoryError, CliError) as exc:
+    except (
+        ConfigError,
+        ProductionError,
+        StyleFileError,
+        StyleResolutionError,
+        RegistryError,
+        RepositoryError,
+        CliError,
+    ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except ValidationError as exc:
@@ -94,9 +115,44 @@ def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
             return _asset_show(settings, args.asset_id)
         if args.action == "list":
             return _asset_list(settings)
+    if args.command == "reference" and args.action == "generate":
+        return _reference_generate(settings, args.asset_id)
+    if args.command == "batch" and args.action == "submit":
+        return _batch_submit(settings, args.manifest)
     if args.command == "schemas":
         return _schemas_export(settings)
     raise CliError(f"unknown command: {args.command}")
+
+
+def _reference_generate(settings: Settings, asset_id: str) -> int:
+    repository = _open_repository(settings)
+    providers = load_providers(settings)
+    asset, version, status, files = produce_latest_reference(settings, repository, providers, asset_id)
+    print(f"{status}: {asset} v{version}, {files} file(s) in {settings.output_dir / asset / f'v{version}'}")
+    return 1 if status == "review_failed" else 0
+
+
+def _batch_submit(settings: Settings, manifest_path: Path) -> int:
+    if not manifest_path.is_file():
+        raise CliError(f"no such batch manifest: {manifest_path}")
+    manifest = load_manifest(manifest_path)
+    repository = _open_repository(settings)
+    providers = load_providers(settings)
+    report = run_batch(
+        settings=settings,
+        repository=repository,
+        providers=providers,
+        manifest=manifest,
+        base_dir=manifest_path.parent,
+    )
+    for item in report["items"]:
+        version = f"v{item['version']}" if item["version"] else "-"
+        detail = item["message"] or f"{item['asset_id'] or ''} {version}".strip()
+        print(f"{item['status']:<14} {item['spec']}  {detail}")
+    counts = report["counts"]
+    print("totals: " + ", ".join(f"{name} {counts[name]}" for name in counts))
+    print(f"report: {settings.output_dir / 'batches' / (manifest.batch_id + '.json')}")
+    return 0 if counts["failed"] == 0 and counts["review_failed"] == 0 else 1
 
 
 def _init(settings: Settings) -> int:

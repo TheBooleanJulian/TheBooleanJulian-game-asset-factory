@@ -2,11 +2,12 @@
 # Sections listed below are LOCKED: no dimension, category or project layer may override them.
 # Only sections named in override_policy.overridable_sections may be set by lower layers.
 style_id: tbj_game_style
-version: 1.0.0
+version: 1.1.0
 
 override_policy:
   overridable_sections:
     - geometry
+    - reference
     - export
 
 visual_identity:

@@ -4,3 +4,4 @@ database:
   path: data/factory.db
 
 assets_root: assets
+output_root: output

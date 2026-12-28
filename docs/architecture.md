@@ -53,7 +53,33 @@ cli/  ──►  core/registry  ──►  pipelines/<category>/specification
 - Timestamps are naive UTC.
 - Only environment variable names are stored for providers, never values (the table exists; nothing writes to it yet).
 
+## Milestone 1 additions
+
+- **providers/**: `base.py` holds the interfaces (`ResearchProvider`, `ImageProvider`), `ProviderError` with a
+  `retryable` flag, and `call_with_retries` (bounded attempts, backoff). `mock.py` is the only adapter.
+  `registry.py` reads `config/providers.yaml`. Pipelines never import an SDK.
+- **intelligence/prompts/**: versioned prompt template (`PROMPT_VERSION`). The version is part of every output's
+  input hash.
+- **processors/image.py** (Pillow): fit a view into a box, compose the sheet, fingerprint pixels.
+- **validators/image.py**: deterministic checks that return `ReviewFinding`s. They never decide publication.
+- **pipelines/vehicle/research.py** and **reference.py**: research call, then six views, sheet, review, manifest.
+- **core/production.py** and **core/batch.py**: one submission end to end; a batch that records each item's status.
+
+Outputs for one version live in `output/<asset_id>/v<N>/`:
+
+```
+research.json   reference/<view>.png x6   reference/reference_sheet.png   review.json   manifest.json
+```
+
+`manifest.json` holds the input hash and the file list with SHA-256 digests. A rerun with the same inputs returns the
+existing files (`cached`). A rerun whose inputs differ is refused, because outputs for a version never change.
+Every file is also recorded in the `artifacts` table against the asset version.
+
+Batch reports go to `output/batches/<batch_id>.json`. They are not stored in the database yet; a `batches` table
+arrives with the job system in Milestone 3.
+
 ## Not yet built
 
-- Job queue, DAG executor, state machine, and the `jobs`, `job_stages` and `artifacts` writers (tables exist)
-- Providers, reference sheets, Blender, rendering, QA, export, publishing, API, dashboard
+- Job queue, DAG executor, state machine, and the `jobs`, `job_stages` writers (tables exist)
+- Vision review, Blender, rendering, export, publishing, API, dashboard
+- Real providers (only mock adapters exist)

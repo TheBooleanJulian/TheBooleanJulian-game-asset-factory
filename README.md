@@ -3,8 +3,10 @@
 Standardised 2D and 3D game asset production for TheBooleanJulian's games (STRAITS RUN and SHIN SEKAI).
 Assets are specified, validated, versioned and then published into each game's repository.
 
-**Status: Milestone 0 (foundation).** Specifications, style inheritance, immutable asset versions and the CLI work
-and are tested. No geometry, rendering, AI generation or publishing exists yet. See `docs/implementation-plan.md`.
+**Status: Milestone 1 (vehicle reference pipeline).** Specifications, style inheritance, immutable asset versions,
+research and reference-sheet generation, batches and the CLI work and are tested. Images come from a **mock provider**
+(placeholders, no real vehicle data). No Blender, rendering, vision review, export or publishing yet. See
+`docs/implementation-plan.md`.
 
 ## Setup
 
@@ -33,8 +35,23 @@ uv run tbj-assets asset validate path/to/spec.json       # check a vehicle speci
 uv run tbj-assets asset register path/to/spec.json --project straits_run
 uv run tbj-assets asset show vehicle_honda_freed_gb
 uv run tbj-assets asset list
+uv run tbj-assets reference generate vehicle_honda_freed_gb   # six views + sheet for the latest version
+uv run tbj-assets batch submit path/to/batch.yaml        # register and produce every spec in a manifest
 uv run tbj-assets schemas export                         # regenerate schemas/ from the contracts
 ```
+
+A batch manifest lists spec files relative to the manifest's own folder:
+
+```yaml
+batch_id: spring_hatches
+project: straits_run
+items:
+  - spec: specs/hatch_01.json
+  - spec: specs/hatch_02.json
+```
+
+Each run writes `output/batches/<batch_id>.json` with a status per item (`generated`, `cached`, `review_failed` or
+`failed`), the elapsed time, and any error message. Exit code is 0 only if every item is `generated` or `cached`.
 
 Exit code is 0 on success and 1 on any validation or storage error.
 
@@ -79,9 +96,10 @@ docs/              architecture, implementation plan, style guide
 | PyYAML | Human-authored config and standards. |
 | SQLAlchemy | Persistence, as the brief specifies, so PostgreSQL stays reachable later. |
 | Alembic | Migrations from the first schema, as the brief recommends. |
+| Pillow | Image processing for reference views and sheets (brief §2). |
 | pytest (dev) | Tests. |
 
-Pillow, OpenCV, FastAPI and provider SDKs are not added yet; they arrive with the milestones that need them.
+OpenCV, FastAPI and provider SDKs are not added yet; they arrive with the milestones that need them.
 
 ## Licence
 
