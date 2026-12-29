@@ -67,7 +67,9 @@ Tested in `tests/unit/test_state_machine.py`, `tests/integration/test_orchestrat
 
 ## Milestone 4: Dashboard
 
-- [ ] Asset browser, job monitoring, preview, approvals, retries, version history (API client only)
+- [x] Asset browser, job monitoring, preview and version history: read-only, served by `dashboard serve` on 127.0.0.1 only (`dashboard/`).
+- [ ] Approvals and retries in the dashboard: not built. They are changes, so they need an authentication decision first. Use `asset approve`, `asset reject` and `job run` on the command line. 
+Acceptance: the page lists assets, shows each job and its stages, previews recorded renders, and lists every version's files. Requests from another host name, and any write method, are refused. Tested in `tests/integration/test_dashboard.py`.
 
 ## Milestone 5: 2D and multi-game integration
 
