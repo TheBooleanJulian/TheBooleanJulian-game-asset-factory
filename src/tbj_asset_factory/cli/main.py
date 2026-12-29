@@ -25,7 +25,10 @@ from tbj_asset_factory.core.batch import load_manifest, run_batch
 from tbj_asset_factory.core.production import ProductionError, produce_geometry, produce_latest_reference
 from tbj_asset_factory.pipelines.vehicle.geometry import GeometryError
 from tbj_asset_factory.pipelines.vehicle.reference import OutputConflictError
+from tbj_asset_factory.core.state import InvalidTransition
+from tbj_asset_factory.core.vehicle_jobs import run_vehicle_job
 from tbj_asset_factory.providers.render import RenderedViewProvider
+from tbj_asset_factory.storage.jobs import JobStore, JobStoreError
 from tbj_asset_factory.core.style_resolver import StyleResolutionError
 from tbj_asset_factory.core.styles import (
     StyleFileError,
@@ -67,6 +70,21 @@ def build_parser() -> argparse.ArgumentParser:
     show = actions.add_parser("show", help="show an asset and its versions")
     show.add_argument("asset_id")
     actions.add_parser("list", help="list registered assets")
+    approve = actions.add_parser("approve", help="approve the latest version (it must be awaiting approval)")
+    approve.add_argument("asset_id")
+    approve.add_argument("--actor", required=True, help="who approves, e.g. a name or initials")
+    approve.add_argument("--reason", default=None)
+    reject = actions.add_parser("reject", help="send the latest version back for revision")
+    reject.add_argument("asset_id")
+    reject.add_argument("--actor", required=True)
+    reject.add_argument("--reason", required=True)
+
+    job = commands.add_parser("job", help="orchestrated vehicle run: research, geometry, reference, review")
+    job_actions = job.add_subparsers(dest="action", required=True)
+    job_run = job_actions.add_parser("run", help="run or resume the job for an asset's latest version")
+    job_run.add_argument("asset_id")
+    job_status = job_actions.add_parser("status", help="show the latest job and its stages")
+    job_status.add_argument("asset_id")
 
     reference = commands.add_parser("reference", help="reference views and sheets")
     reference_actions = reference.add_subparsers(dest="action", required=True)
@@ -111,6 +129,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         GeometryError,
         OutputConflictError,
         BlenderError,
+        JobStoreError,
+        InvalidTransition,
         CliError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -134,6 +154,14 @@ def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
             return _asset_show(settings, args.asset_id)
         if args.action == "list":
             return _asset_list(settings)
+        if args.action in ("approve", "reject"):
+            decision = "approved" if args.action == "approve" else "rejected"
+            return _asset_decide(settings, args.asset_id, decision, args.actor, args.reason)
+    if args.command == "job":
+        if args.action == "run":
+            return _job_run(settings, args.asset_id)
+        if args.action == "status":
+            return _job_status(settings, args.asset_id)
     if args.command == "reference" and args.action == "generate":
         return _reference_generate(settings, args.asset_id, args.from_renders)
     if args.command == "geometry" and args.action == "build":
@@ -164,6 +192,40 @@ def _reference_generate(settings: Settings, asset_id: str, from_renders: bool) -
     asset, version, status, files = produce_latest_reference(settings, repository, providers, asset_id)
     print(f"{status}: {asset} v{version}, {files} file(s) in {settings.output_dir / asset / f'v{version}'}")
     return 1 if status == "review_failed" else 0
+
+
+def _job_run(settings: Settings, asset_id: str) -> int:
+    repository = _open_repository(settings)
+    providers = load_providers(settings)
+    runner = BlenderRunner.locate()
+    result = run_vehicle_job(settings, repository, providers, runner, asset_id)
+    print(f"{result.state}: {result.asset_id} v{result.version_number}. {result.message}")
+    if result.ran or result.reused:
+        print(f"ran: {', '.join(result.ran) or '-'}; reused: {', '.join(result.reused) or '-'}")
+    return 0 if result.state in ("awaiting_approval", "approved", "published") else 1
+
+
+def _job_status(settings: Settings, asset_id: str) -> int:
+    repository = _open_repository(settings)
+    overview = JobStore(repository.engine).overview(asset_id)
+    if overview is None:
+        raise CliError(f"no job for asset '{asset_id}'; run 'job run {asset_id}' first")
+    job = overview.job
+    print(f"{job.state}: {asset_id} v{job.version_number} (job {job.id}, inputs {job.input_hash[:12]})")
+    for stage in overview.stages:
+        detail = f" - {stage.error}" if stage.error else ""
+        print(f"  {stage.name}: {stage.status} (attempt {stage.attempt}){detail}")
+    return 0
+
+
+def _asset_decide(settings: Settings, asset_id: str, decision: str, actor: str, reason: str | None) -> int:
+    repository = _open_repository(settings)
+    stored = repository.latest_version(asset_id)
+    if stored is None:
+        raise CliError(f"no asset named '{asset_id}' (or it has no versions)")
+    state = JobStore(repository.engine).decide(asset_id, stored.version_number, decision, actor, reason)
+    print(f"{state}: {asset_id} v{stored.version_number} ({decision} by {actor.strip()})")
+    return 0
 
 
 def _geometry_build(settings: Settings, asset_id: str) -> int:
