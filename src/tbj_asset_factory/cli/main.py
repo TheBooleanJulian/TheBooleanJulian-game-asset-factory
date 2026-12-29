@@ -6,11 +6,13 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from pydantic import ValidationError
 
+from tbj_asset_factory.blender.runner import BlenderError, BlenderRunner
 from tbj_asset_factory.config import ConfigError, Settings
 from tbj_asset_factory.contracts.schema_export import SCHEMA_FILES, render_schema
 from tbj_asset_factory.core.registry import (
@@ -20,7 +22,10 @@ from tbj_asset_factory.core.registry import (
     validate_submission,
 )
 from tbj_asset_factory.core.batch import load_manifest, run_batch
-from tbj_asset_factory.core.production import ProductionError, produce_latest_reference
+from tbj_asset_factory.core.production import ProductionError, produce_geometry, produce_latest_reference
+from tbj_asset_factory.pipelines.vehicle.geometry import GeometryError
+from tbj_asset_factory.pipelines.vehicle.reference import OutputConflictError
+from tbj_asset_factory.providers.render import RenderedViewProvider
 from tbj_asset_factory.core.style_resolver import StyleResolutionError
 from tbj_asset_factory.core.styles import (
     StyleFileError,
@@ -67,6 +72,17 @@ def build_parser() -> argparse.ArgumentParser:
     reference_actions = reference.add_subparsers(dest="action", required=True)
     generate = reference_actions.add_parser("generate", help="produce references for an asset's latest version")
     generate.add_argument("asset_id")
+    generate.add_argument(
+        "--from-renders",
+        action="store_true",
+        help="use the views rendered by 'geometry build' instead of the mock image provider",
+    )
+
+    geometry = commands.add_parser("geometry", help="Blender model, glTF export, checks and renders")
+    geometry_build = geometry.add_subparsers(dest="action", required=True).add_parser(
+        "build", help="build, export and check the model for an asset's latest version"
+    )
+    geometry_build.add_argument("asset_id")
 
     batch = commands.add_parser("batch", help="batch runs")
     batch_actions = batch.add_subparsers(dest="action", required=True)
@@ -92,6 +108,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         StyleResolutionError,
         RegistryError,
         RepositoryError,
+        GeometryError,
+        OutputConflictError,
+        BlenderError,
         CliError,
     ) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -116,7 +135,9 @@ def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
         if args.action == "list":
             return _asset_list(settings)
     if args.command == "reference" and args.action == "generate":
-        return _reference_generate(settings, args.asset_id)
+        return _reference_generate(settings, args.asset_id, args.from_renders)
+    if args.command == "geometry" and args.action == "build":
+        return _geometry_build(settings, args.asset_id)
     if args.command == "batch" and args.action == "submit":
         return _batch_submit(settings, args.manifest)
     if args.command == "schemas":
@@ -124,11 +145,32 @@ def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
     raise CliError(f"unknown command: {args.command}")
 
 
-def _reference_generate(settings: Settings, asset_id: str) -> int:
+def _reference_generate(settings: Settings, asset_id: str, from_renders: bool) -> int:
     repository = _open_repository(settings)
     providers = load_providers(settings)
+    if from_renders:
+        stored = repository.latest_version(asset_id)
+        if stored is None:
+            raise CliError(f"no asset named '{asset_id}' (or it has no versions)")
+        geometry_dir = settings.output_dir / asset_id / f"v{stored.version_number}" / "geometry"
+        report_path = geometry_dir / "geometry_report.json"
+        if not report_path.is_file():
+            raise CliError(f"no geometry for {asset_id} v{stored.version_number}; run 'geometry build {asset_id}' first")
+        blender_version = json.loads(report_path.read_text(encoding="utf-8"))["blender_version"]
+        providers = replace(
+            providers,
+            image=RenderedViewProvider(geometry_dir / "renders", blender_version=blender_version),
+        )
     asset, version, status, files = produce_latest_reference(settings, repository, providers, asset_id)
     print(f"{status}: {asset} v{version}, {files} file(s) in {settings.output_dir / asset / f'v{version}'}")
+    return 1 if status == "review_failed" else 0
+
+
+def _geometry_build(settings: Settings, asset_id: str) -> int:
+    repository = _open_repository(settings)
+    runner = BlenderRunner.locate()
+    version, status, files = produce_geometry(settings, repository, runner, asset_id)
+    print(f"{status}: {asset_id} v{version}, {files} file(s) in {settings.output_dir / asset_id / f'v{version}' / 'geometry'}")
     return 1 if status == "review_failed" else 0
 
 
