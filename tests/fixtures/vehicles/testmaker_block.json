@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "vehicle_testmaker_block",
+  "manufacturer": "Testmaker",
+  "model": "Block",
+  "generation": null,
+  "year_range": null,
+  "body_type": "hatchback",
+  "sources": [
+    {
+      "source_id": "synthetic_test",
+      "kind": "user_provided",
+      "note": "Synthetic test dimensions for geometry tests. Not a real vehicle."
+    }
+  ],
+  "dimensions_m": {
+    "length": {"value": 4.3, "confidence": "low", "source_ids": ["synthetic_test"]},
+    "width": {"value": 1.7, "confidence": "low", "source_ids": ["synthetic_test"]},
+    "height": {"value": 1.6, "confidence": "low", "source_ids": ["synthetic_test"]},
+    "wheelbase": {"value": 2.7, "confidence": "low", "source_ids": ["synthetic_test"]},
+    "track_width": {"value": 1.5, "confidence": "low", "source_ids": ["synthetic_test"]}
+  },
+  "geometry_profile": "vehicle-default",
+  "symmetry": {"axis": "X", "required": true, "exceptions": []},
+  "wheels": {"count": 4, "drive": "unknown"},
+  "reference_views": [
+    "front_ortho",
+    "rear_ortho",
+    "left_ortho",
+    "right_ortho",
+    "top_ortho",
+    "perspective"
+  ],
+  "material_slots": [
+    "body_paint",
+    "glass",
+    "rubber",
+    "headlight",
+    "taillight",
+    "chrome_trim",
+    "interior"
+  ],
+  "game_scale": {"units": "metres", "up_axis": "Y", "forward_axis": "-Z"},
+  "export_targets": [
+    "blend",
+    "glb",
+    "reference_sheet",
+    "thumbnail",
+    "specification",
+    "manifest",
+    "qa_report"
+  ],
+  "notes": ["Synthetic fixture for tests only."],
+  "unresolved_questions": []
+}

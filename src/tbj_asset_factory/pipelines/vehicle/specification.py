@@ -41,6 +41,9 @@ class GeometryProfile(StrictModel):
     triangle_budget: TriangleBudget
     wheels: WheelProfile = Field(default_factory=WheelProfile)
     flat_shading: bool = True
+    # Modelling proportions, not researched facts. Confirm before relying on them for a real vehicle.
+    wheel_radius_fraction_of_height: float = Field(gt=0, lt=1)
+    wheel_width_fraction_of_radius: float = Field(gt=0, le=1)
 
 
 def _profiles(style: ResolvedStyle) -> Mapping[str, Any]:

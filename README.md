@@ -3,10 +3,10 @@
 Standardised 2D and 3D game asset production for TheBooleanJulian's games (STRAITS RUN and SHIN SEKAI).
 Assets are specified, validated, versioned and then published into each game's repository.
 
-**Status: Milestone 1 (vehicle reference pipeline).** Specifications, style inheritance, immutable asset versions,
-research and reference-sheet generation, batches and the CLI work and are tested. Images come from a **mock provider**
-(placeholders, no real vehicle data). No Blender, rendering, vision review, export or publishing yet. See
-`docs/implementation-plan.md`.
+**Status: Milestone 2 (Blender vehicle geometry).** Specifications, style inheritance, immutable asset versions,
+Blender geometry with checks, reference-sheet generation from renders, batches and the CLI work and are tested.
+Research and the mock image provider are still placeholders (no real vehicle data). No vision review, Godot import
+check, export or publishing yet. See `docs/implementation-plan.md`.
 
 ## Setup
 
@@ -35,7 +35,9 @@ uv run tbj-assets asset validate path/to/spec.json       # check a vehicle speci
 uv run tbj-assets asset register path/to/spec.json --project straits_run
 uv run tbj-assets asset show vehicle_honda_freed_gb
 uv run tbj-assets asset list
-uv run tbj-assets reference generate vehicle_honda_freed_gb   # six views + sheet for the latest version
+uv run tbj-assets geometry build vehicle_testmaker_block      # Blender model, .blend, .glb, checks, six renders
+uv run tbj-assets reference generate vehicle_testmaker_block --from-renders   # sheet from those renders
+uv run tbj-assets reference generate vehicle_honda_freed_gb   # six views + sheet from the mock provider
 uv run tbj-assets batch submit path/to/batch.yaml        # register and produce every spec in a manifest
 uv run tbj-assets schemas export                         # regenerate schemas/ from the contracts
 ```
