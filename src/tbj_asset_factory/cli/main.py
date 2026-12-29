@@ -26,6 +26,7 @@ from tbj_asset_factory.core.production import ProductionError, produce_geometry,
 from tbj_asset_factory.pipelines.vehicle.geometry import GeometryError
 from tbj_asset_factory.pipelines.vehicle.reference import OutputConflictError
 from tbj_asset_factory.core.state import InvalidTransition
+from tbj_asset_factory.dashboard.server import DEFAULT_PORT
 from tbj_asset_factory.core.vehicle_jobs import run_vehicle_job
 from tbj_asset_factory.providers.render import RenderedViewProvider
 from tbj_asset_factory.storage.jobs import JobStore, JobStoreError
@@ -78,6 +79,12 @@ def build_parser() -> argparse.ArgumentParser:
     reject.add_argument("asset_id")
     reject.add_argument("--actor", required=True)
     reject.add_argument("--reason", required=True)
+
+    dashboard = commands.add_parser("dashboard", help="read-only local dashboard")
+    dashboard_serve = dashboard.add_subparsers(dest="action", required=True).add_parser(
+        "serve", help="serve the dashboard on 127.0.0.1 (loopback only)"
+    )
+    dashboard_serve.add_argument("--port", type=int, default=DEFAULT_PORT)
 
     job = commands.add_parser("job", help="orchestrated vehicle run: research, geometry, reference, review")
     job_actions = job.add_subparsers(dest="action", required=True)
@@ -157,6 +164,8 @@ def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
         if args.action in ("approve", "reject"):
             decision = "approved" if args.action == "approve" else "rejected"
             return _asset_decide(settings, args.asset_id, decision, args.actor, args.reason)
+    if args.command == "dashboard" and args.action == "serve":
+        return _dashboard_serve(settings, args.port)
     if args.command == "job":
         if args.action == "run":
             return _job_run(settings, args.asset_id)
@@ -192,6 +201,24 @@ def _reference_generate(settings: Settings, asset_id: str, from_renders: bool) -
     asset, version, status, files = produce_latest_reference(settings, repository, providers, asset_id)
     print(f"{status}: {asset} v{version}, {files} file(s) in {settings.output_dir / asset / f'v{version}'}")
     return 1 if status == "review_failed" else 0
+
+
+def _dashboard_serve(settings: Settings, port: int) -> int:
+    from tbj_asset_factory.dashboard.server import make_server
+
+    try:
+        server = make_server(settings, port)
+    except RuntimeError as exc:
+        raise CliError(str(exc)) from exc
+    address = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"dashboard (read-only, loopback only): {address}  Ctrl+C to stop")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
 
 
 def _job_run(settings: Settings, asset_id: str) -> int:

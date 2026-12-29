@@ -108,8 +108,20 @@ version are refused. The `artifacts` table rejects a changed hash for an existin
 
 Jobs run synchronously from the CLI. There is no background worker yet, and batch runs still use the M1 path.
 
+## Milestone 4 additions
+
+- **dashboard/server.py**: `ThreadingHTTPServer` from the standard library (no new dependency), bound to 127.0.0.1
+  only. GET only: every other method gets 405. A request is refused unless its Host header is a loopback name on
+  this port. Files are served only when the database records them as an artifact.
+- **dashboard/api.py**: read-only JSON from the repository and job store.
+- **dashboard/static/**: one HTML page and one script. Dark theme by default, light via `prefers-color-scheme`,
+  colours and type from `thebooleanjulian-branding` tokens. Content is inserted as text, never as HTML.
+
+Approvals and retries are not on the web. A route that changes state needs an authentication decision first.
+
 ## Not yet built
 
 - Background workers; batch runs through the job system
-- Vision review, Godot GLB import check, export, publishing, API, dashboard
+- Vision review, Godot GLB import check, export, publishing
+- Dashboard approvals and retries (command line only)
 - Real providers (only mock adapters exist)
