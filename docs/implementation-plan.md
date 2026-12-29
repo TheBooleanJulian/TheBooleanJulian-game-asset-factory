@@ -54,11 +54,16 @@ Limits: the tyres are solid cylinders, so the rims are hidden inside them. The w
 
 ## Milestone 3: Orchestration and QA
 
-- [ ] Persistent job queue and DAG executor
-- [ ] State machine (the `AssetStatus` values in `contracts/common.py` are the states)
-- [ ] Stage checkpoints, input hashing, retry without rerunning successful stages
-- [ ] Technical validators and visual QA findings
-- [ ] Human approval and batch processing
+- [x] Persistent job queue and DAG executor: jobs and stages are stored in SQLite; `core/dag.py` runs a stage graph in dependency order. Jobs run from the CLI (`job run`), not from a background worker.
+- [x] State machine (`core/state.py`): the `AssetStatus` values, with only the listed moves allowed. Assets and jobs move together.
+- [x] Stage checkpoints, input hashing, retry without rerunning successful stages: a stage that succeeded with the same job input hash is reused; a failed job resumes from its first unsuccessful stage.
+- [x] Technical validators and QA findings: geometry and reference findings are combined into `qa_report.json` (deterministic only). Vision QA is still not built.
+- [x] Human approval (`asset approve` / `asset reject`, actor and reason recorded in `approvals`). Batch processing still runs the M1 path; it is not yet routed through jobs.
+
+Acceptance: a vehicle job runs research, geometry, reference and review; a QA failure ends at `revision_required`; a stage
+failure ends at `failed` and a rerun reuses the stages that succeeded; approval is refused unless the job is awaiting it.
+Tested in `tests/unit/test_state_machine.py`, `tests/integration/test_orchestration.py` and, with Blender,
+`tests/integration/test_vehicle_job.py`.
 
 ## Milestone 4: Dashboard
 
