@@ -141,6 +141,10 @@ class AssetRepository:
         self._engine = engine
         self._sessions = sessionmaker(bind=engine, expire_on_commit=False)
 
+    @property
+    def engine(self) -> Engine:
+        return self._engine
+
     def schema_ready(self) -> bool:
         return inspect(self._engine).has_table("asset_versions")
 

@@ -37,6 +37,9 @@ uv run tbj-assets asset show vehicle_honda_freed_gb
 uv run tbj-assets asset list
 uv run tbj-assets geometry build vehicle_testmaker_block      # Blender model, .blend, .glb, checks, six renders
 uv run tbj-assets reference generate vehicle_testmaker_block --from-renders   # sheet from those renders
+uv run tbj-assets job run vehicle_testmaker_block              # research, geometry, reference, review (stops at awaiting_approval)
+uv run tbj-assets job status vehicle_testmaker_block          # latest job, stage by stage
+uv run tbj-assets asset approve vehicle_testmaker_block --actor NAME   # or: asset reject ... --actor NAME --reason TEXT
 uv run tbj-assets reference generate vehicle_honda_freed_gb   # six views + sheet from the mock provider
 uv run tbj-assets batch submit path/to/batch.yaml        # register and produce every spec in a manifest
 uv run tbj-assets schemas export                         # regenerate schemas/ from the contracts

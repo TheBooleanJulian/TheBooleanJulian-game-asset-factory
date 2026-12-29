@@ -95,8 +95,21 @@ new outputs for a new version, never a silent reuse.
 Outputs for a version are immutable: rerunning with the same inputs returns `cached`; different inputs for the same
 version are refused. The `artifacts` table rejects a changed hash for an existing path.
 
+## Milestone 3 additions
+
+- **core/state.py**: the allowed moves between `AssetStatus` values. Every change to a job or asset goes through it.
+- **core/dag.py**: a stage graph (dependency order, cycle and unknown-name checks). `execute_stages` records each
+  attempt, reuses stages that already succeeded with the same input hash, and stops at the first failure.
+- **storage/jobs.py**: the only writer of `jobs`, `job_stages`, `job_events` and `approvals`. Events and approvals are
+  append-only. A job is identified by its version and input hash, so the same inputs resume the same job.
+- **core/vehicle_jobs.py**: research → geometry → reference → review. Review writes `qa_report.json`. The job ends at
+  `awaiting_approval` (QA passed) or `revision_required` (QA errors). Stage outputs stay on disk, so a reused stage
+  is read from its files, not rerun.
+
+Jobs run synchronously from the CLI. There is no background worker yet, and batch runs still use the M1 path.
+
 ## Not yet built
 
-- Job queue, DAG executor, state machine, and the `jobs`, `job_stages` writers (tables exist)
+- Background workers; batch runs through the job system
 - Vision review, Godot GLB import check, export, publishing, API, dashboard
 - Real providers (only mock adapters exist)
