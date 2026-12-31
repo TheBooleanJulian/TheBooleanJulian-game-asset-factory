@@ -7,6 +7,7 @@ import json
 from pydantic import BaseModel
 
 from tbj_asset_factory.contracts.common import AssetRecord
+from tbj_asset_factory.contracts.sprite import SpriteSpec
 from tbj_asset_factory.contracts.style import GlobalStyle
 from tbj_asset_factory.contracts.vehicle import VehicleSpec
 
@@ -14,6 +15,7 @@ from tbj_asset_factory.contracts.vehicle import VehicleSpec
 SCHEMA_FILES: dict[str, type[BaseModel]] = {
     "common/asset.schema.json": AssetRecord,
     "common/style.schema.json": GlobalStyle,
+    "sprite/sprite.schema.json": SpriteSpec,
     "vehicle/vehicle.schema.json": VehicleSpec,
 }
 

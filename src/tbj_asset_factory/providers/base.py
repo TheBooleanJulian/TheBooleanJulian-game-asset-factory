@@ -29,6 +29,8 @@ class ImageRequest:
     width: int
     height: int
     seed: int
+    # 2D sprite requests: return RGBA on a transparent background instead of an opaque reference view.
+    transparent: bool = False
 
 
 @dataclass(frozen=True)

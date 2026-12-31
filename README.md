@@ -3,10 +3,11 @@
 Standardised 2D and 3D game asset production for TheBooleanJulian's games (STRAITS RUN and SHIN SEKAI).
 Assets are specified, validated, versioned and then published into each game's repository.
 
-**Status: Milestone 2 (Blender vehicle geometry).** Specifications, style inheritance, immutable asset versions,
-Blender geometry with checks, reference-sheet generation from renders, batches and the CLI work and are tested.
-Research and the mock image provider are still placeholders (no real vehicle data). No vision review, Godot import
-check, export or publishing yet. See `docs/implementation-plan.md`.
+**Status: Milestone 5 (2D pipeline, export and publishing).** Vehicles (Blender) and sprites (2D) run as orchestrated
+jobs with QA and human approval. Approved versions export a project-ready bundle and publish into each game's checkout,
+with a dry-run, a project index and a publication record. Research and the image provider are still mock placeholders.
+The Godot check is a static GLB inspection (Godot is not installed here). The dashboard is read-only.
+See `docs/implementation-plan.md`.
 
 ## Setup
 
@@ -40,6 +41,9 @@ uv run tbj-assets reference generate vehicle_testmaker_block --from-renders   # 
 uv run tbj-assets job run vehicle_testmaker_block              # research, geometry, reference, review (stops at awaiting_approval)
 uv run tbj-assets job status vehicle_testmaker_block          # latest job, stage by stage
 uv run tbj-assets asset approve vehicle_testmaker_block --actor NAME   # or: asset reject ... --actor NAME --reason TEXT
+uv run tbj-assets job run sprite_testmaker_badge          # 2D: concept, compose, review (stops at awaiting_approval)
+uv run tbj-assets publish vehicle_testmaker_block --dry-run   # check the publish plan; writes nothing
+uv run tbj-assets publish vehicle_testmaker_block         # write an approved version into the game checkout
 uv run tbj-assets dashboard serve                             # read-only page at http://127.0.0.1:8765/ (loopback only)
 uv run tbj-assets reference generate vehicle_honda_freed_gb   # six views + sheet from the mock provider
 uv run tbj-assets batch submit path/to/batch.yaml        # register and produce every spec in a manifest
@@ -71,9 +75,11 @@ Exit code is 0 on success and 1 on any validation or storage error.
 | Database path | `config/storage.yaml`, overridden by `TBJ_FACTORY_DATABASE` | SQLite; `data/` is git-ignored. |
 | Repository root | `TBJ_FACTORY_ROOT` or `--root` | Otherwise auto-detected. |
 | Global style | `standards/global/style.yaml` | Locked visual identity. |
-| Dimension layer | `standards/3d/dimension.yaml` | Units and axes for 3D. |
+| Dimension layer (3D) | `standards/3d/dimension.yaml` | Units and axes for 3D. |
+| Dimension layer (2D) | `standards/2d/dimension.yaml` | Colour space, PNG, 8-bit, canvas limits for 2D. |
 | Category profile | `standards/categories/vehicle.yaml` | Geometry budgets and wheel profile. |
-| Project layer | `projects/<slug>.yaml` | Export settings only. |
+| Project layer | `projects/<slug>.yaml` | Export settings only: formats, destination folder, Godot import root, thumbnail size. |
+| Game checkout | `TBJ_DEST_STRAITS_RUN`, `TBJ_DEST_SHIN_SEKAI`, or `publish --destination` | Local path to each game's git checkout. Never stored in the repository. |
 
 No secrets are used. `.env.example` lists optional variables; the factory does not load `.env` automatically.
 
@@ -87,7 +93,7 @@ schemas/           JSON Schema exported from the Pydantic contracts (generated)
 src/tbj_asset_factory/
   contracts/       Pydantic contracts (source of truth)
   core/            ids, hashing, style resolution, registry
-  pipelines/       category pipelines (vehicle: specification stage)
+  pipelines/       category pipelines (vehicle and sprite: specification, job stages, export)
   storage/         SQLAlchemy tables, Alembic migrations, repository
   cli/             tbj-assets
 tests/             unit and integration tests; fixtures under tests/fixtures

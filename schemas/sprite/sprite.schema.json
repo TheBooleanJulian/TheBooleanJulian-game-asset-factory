@@ -1,0 +1,225 @@
+{
+  "$defs": {
+    "Deliverable": {
+      "enum": [
+        "reference_sheet",
+        "image",
+        "blend",
+        "glb",
+        "thumbnail",
+        "specification",
+        "manifest",
+        "qa_report"
+      ],
+      "title": "Deliverable",
+      "type": "string"
+    },
+    "DerivedFrom": {
+      "additionalProperties": false,
+      "description": "Take the source picture from an approved 3D asset version instead of an image provider.",
+      "properties": {
+        "asset_id": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "view": {
+          "$ref": "#/$defs/ReferenceView",
+          "default": "perspective"
+        }
+      },
+      "required": [
+        "asset_id",
+        "version"
+      ],
+      "title": "DerivedFrom",
+      "type": "object"
+    },
+    "ReferenceView": {
+      "enum": [
+        "front_ortho",
+        "rear_ortho",
+        "left_ortho",
+        "right_ortho",
+        "top_ortho",
+        "perspective"
+      ],
+      "title": "ReferenceView",
+      "type": "string"
+    },
+    "SourceKind": {
+      "enum": [
+        "official",
+        "catalogue",
+        "user_provided",
+        "web",
+        "generated"
+      ],
+      "title": "SourceKind",
+      "type": "string"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/SourceKind"
+        },
+        "licence": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licence"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "retrieved_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved On"
+        },
+        "source_id": {
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "pattern": "^https?://\\S+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "source_id",
+        "kind"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "asset_id": {
+      "maxLength": 128,
+      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$",
+      "title": "Asset Id",
+      "type": "string"
+    },
+    "derived_from": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DerivedFrom"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "description": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "export_targets": {
+      "items": {
+        "$ref": "#/$defs/Deliverable"
+      },
+      "minItems": 1,
+      "title": "Export Targets",
+      "type": "array"
+    },
+    "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "profile": {
+      "default": "icon",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "title": "Profile",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceReference"
+      },
+      "minItems": 1,
+      "title": "Sources",
+      "type": "array"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    }
+  },
+  "required": [
+    "asset_id",
+    "name",
+    "description",
+    "sources",
+    "export_targets"
+  ],
+  "title": "SpriteSpec",
+  "type": "object"
+}

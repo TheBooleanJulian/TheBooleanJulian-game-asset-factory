@@ -123,7 +123,7 @@ def test_vehicle_profile_resolves_and_budget_is_checked(settings: Settings, hond
     style = resolve_for(settings, "vehicle", "straits_run")
     spec = _validate(honda_spec)
     assert check_against_style(spec, style) == []
-    assert style.sections["export"]["formats"] == ["glb"]
+    assert style.sections["export"]["formats"] == ["glb", "png"]
     assert global_style_hash(load_global_style(settings))
 
 

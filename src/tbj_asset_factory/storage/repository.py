@@ -14,7 +14,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from tbj_asset_factory.contracts.common import AssetRecord
 from tbj_asset_factory.core.canonical import canonical_json, content_hash
 from tbj_asset_factory.core.clock import utc_now
-from tbj_asset_factory.storage.tables import ArtifactRow, AssetRow, AssetVersionRow, ProjectRow, StyleVersionRow
+from tbj_asset_factory.storage.tables import (
+    ApprovalRow,
+    ArtifactRow,
+    AssetRow,
+    AssetVersionRow,
+    ProjectRow,
+    StyleVersionRow,
+)
 
 
 class RepositoryError(ValueError):
@@ -335,6 +342,21 @@ class AssetRepository:
                 resolved_style_hash=version.resolved_style_hash,
                 project=asset.project_slug,
             )
+
+    def version_approved(self, asset_id: str, version_number: int) -> bool:
+        """True when this exact version has an approval record. A later version does not remove it."""
+        with self._sessions() as session:
+            row = session.scalars(
+                select(ApprovalRow.id)
+                .join(AssetVersionRow, ApprovalRow.asset_version_id == AssetVersionRow.id)
+                .where(
+                    AssetVersionRow.asset_id == asset_id,
+                    AssetVersionRow.version_number == version_number,
+                    ApprovalRow.decision == "approved",
+                )
+                .limit(1)
+            ).first()
+            return row is not None
 
     def record_artifacts(self, asset_id: str, version_number: int, artifacts: Iterable[ArtifactRecord]) -> int:
         """Attach output files to a version. Re-recording identical files is a no-op; changed content is refused."""

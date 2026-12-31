@@ -64,7 +64,7 @@ def test_generates_sheet_views_manifest_and_records_artifacts(settings, reposito
 
     manifest = json.loads((version_dir / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["review_status"] == "pass"
-    assert manifest["style"]["version"] == "1.1.0"
+    assert manifest["style"]["version"] == "1.2.0"
     assert len(manifest["files"]) == 9
 
     recorded = repository.list_artifacts(ASSET, 1)

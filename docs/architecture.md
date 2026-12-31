@@ -119,9 +119,32 @@ Jobs run synchronously from the CLI. There is no background worker yet, and batc
 
 Approvals and retries are not on the web. A route that changes state needs an authentication decision first.
 
+## Milestone 5 additions
+
+- **pipelines/sprite/**: the sprite specification (`SpriteSpec`, checked against the resolved profile and image
+  settings), the concept → compose → review job and the sprite export rule. Composition uses Pillow only. `derived_from`
+  renders a sprite from a recorded view of an approved 3D asset, so icons match the model.
+- **core/jobs.py**: the generic job runner. A category binding supplies `plan_job` (input hash, stage graph, finish).
+  `job run` and `publish` dispatch through `BINDINGS`, so orchestration does not name a category.
+- **core/exporting.py**: `ExportInput` reads recorded artifacts only after checking their SHA-256. A binding's
+  `collect_export` returns the game-facing files. Two rules exist: `pipelines/vehicle/export.py` and
+  `pipelines/sprite/export.py`.
+- **core/project_profiles.py**: the `export` section of a project layer (formats, destination folder, Godot import
+  root, thumbnail size). Paths are relative; the checkout location is never in the repository.
+- **core/publishing.py**: builds the bundle (game files, `specification.json`, `qa_report.json`, and
+  `export_manifest.json` with checksums and `res://` paths), validates the destination, writes the version folder once,
+  updates `index.json` atomically and records the publication. Dry-run stops before any write.
+- **integrations/godot/glb.py**: static GLB inspection (header, JSON chunk, counts, bounds). It does not run Godot.
+- **storage/publications.py** and migration `0002_publications`: append-only publication records, with the destination
+  checkout's git HEAD when available.
+
+Publishing is refused unless the asset is `approved`, its job is `approved` and its QA report is `pass`.
+
 ## Not yet built
 
 - Background workers; batch runs through the job system
-- Vision review, Godot GLB import check, export, publishing
+- Vision review and a real Godot import check (the GLB is inspected statically)
+
+- Background workers; batch runs through the job system
 - Dashboard approvals and retries (command line only)
 - Real providers (only mock adapters exist)
