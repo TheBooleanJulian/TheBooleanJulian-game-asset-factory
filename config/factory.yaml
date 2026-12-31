@@ -6,3 +6,5 @@ factory:
 pipelines:
   vehicle:
     version: 0.3.0
+  sprite:
+    version: 0.1.0

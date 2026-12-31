@@ -73,21 +73,45 @@ Acceptance: the page lists assets, shows each job and its stages, previews recor
 
 ## Milestone 5: 2D and multi-game integration
 
-- [ ] First 2D pipeline
-- [ ] Godot export integration
-- [ ] Publishing to STRAITS RUN and SHIN SEKAI (destinations configured outside the repository)
+- [x] First 2D pipeline: sprite specification (`contracts/sprite.py`), 2D style layers (`standards/2d/`,
+  `standards/categories/sprite.yaml`), concept → compose → review job (`pipelines/sprite/`), deterministic 2D checks
+  (`validators/sprite.py`) and Pillow processing (`processors/sprite.py`). A sprite can be rendered from a recorded
+  view of an approved 3D asset (`derived_from`).
+- [x] Generic job runner (`core/jobs.py`): each category supplies a job plan. `job run` dispatches on the category, so
+  the vehicle and sprite pipelines share one runner.
+- [x] Godot export integration: per-category export rules (`pipelines/*/export.py`, `core/exporting.py`), GLB inspection
+  without Godot (`integrations/godot/glb.py`) and `res://` paths in each manifest.
+- [x] Project export profiles (`projects/*.yaml`, `core/project_profiles.py`): formats, destination folder, Godot import
+  root and thumbnail size. A project layer may set `export` only (`project_export_only`).
+- [x] Publishing to STRAITS RUN and SHIN SEKAI (`core/publishing.py`, `tbj-assets publish`): approved versions only,
+  dry-run, one immutable version folder, atomic `index.json`, refusal to overwrite unrelated files, append-only
+  `publications` table recording the destination's git HEAD. Checkout paths come from `TBJ_DEST_<PROJECT>` or
+  `--destination`, never from the repository.
+- [ ] Real Godot import check: not done. Godot is not installed; the export runs a static GLB check only.
+- [ ] Real 2D image provider: mock only. The brief §11 evaluation is still pending.
+
+Acceptance (brief §15): both games publish approved assets into their own checkouts independently; project layers cannot
+change the global style (`project_export_only`); a new category was added in a test by registering one binding, with no
+change to orchestration (`tests/integration/test_category_extension.py`). Met, within the limits above. Tested in
+`tests/unit/test_sprite_*.py`, `tests/unit/test_godot_glb.py`, `tests/integration/test_sprite_pipeline.py` and
+`tests/integration/test_publishing.py`. With Blender configured, `uv run pytest` passes 190 tests.
+
+Publishing was demonstrated only into temporary git checkouts. Publishing into the real game repositories has not been
+done and needs explicit approval.
 
 ## Open decisions
 
 | Topic | Options | Current choice |
 | --- | --- | --- |
-| Licence | Proprietary, AGPL (as thebooleanjulian-world), MIT | None chosen; repository is private |
+| Licence | Proprietary, AGPL (as thebooleanjulian-world), MIT | AGPL-3.0-only plus a commercial licence (`LICENSE`, `COMMERCIAL-LICENSE.md`) |
 | Palette, materials, lighting and camera files | Brief §5 references `palette.yaml` and `materials.yaml` | Not created. Their values are not invented; `style.yaml` omits the references |
 | Autonomy default for new vehicles | `assisted` or `supervised` | `assisted` (safest) |
 | Brief example `autonomy: human_approval` | Not one of the three levels in brief §8.4 | Mapped to `assisted` |
 | Asset id rule | Id must equal `vehicle_<manufacturer>_<model>[_<generation>]` | Enforced; change if you prefer free-form ids |
-| Style override policy | Which sections lower layers may set | `geometry`, `export` only |
+| Style override policy | Which sections lower layers may set | Category layers: `geometry`, `reference`, `image`, `export`. Project layers: `export` only |
 | Dimension layer file | Brief names only geometry files | `standards/<dim>/dimension.yaml` |
 | Category profiles location | Brief places budgets under `standards/3d/` | `standards/categories/<category>.yaml` |
-| Game destinations | Local paths or environment variables | Not implemented (Milestone 5) |
+| Game destinations | Local paths or environment variables | Environment variables `TBJ_DEST_<PROJECT>`, or `--destination`; no path is stored in the repository |
+| Godot import check | Install Godot headless to import GLBs, or keep the static check | Static check only; Godot is not installed |
+| Publish into the real game repositories | Run now, or wait for explicit approval | Not done; needs approval |
 | CI | GitHub Actions for pytest | Not added in Milestone 0 |

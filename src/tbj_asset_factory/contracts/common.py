@@ -53,6 +53,7 @@ class Priority(StrEnum):
 
 class Deliverable(StrEnum):
     reference_sheet = "reference_sheet"
+    image = "image"
     blend = "blend"
     glb = "glb"
     thumbnail = "thumbnail"

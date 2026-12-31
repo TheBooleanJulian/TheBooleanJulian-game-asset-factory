@@ -1,0 +1,23 @@
+# Category layer for 2D sprites, icons and textures. Sets technical defaults; cannot change the global visual identity.
+# Profiles are initial defaults (brief section 10). background is "transparent" or an sRGB hex colour.
+layer: category
+name: sprite
+dimension: "2d"
+sections:
+  image:
+    profiles:
+      icon:
+        width: 256
+        height: 256
+        background: transparent
+        padding_percent: 12
+      sprite:
+        width: 512
+        height: 512
+        background: transparent
+        padding_percent: 6
+      texture:
+        width: 1024
+        height: 1024
+        background: "#808080"
+        padding_percent: 0

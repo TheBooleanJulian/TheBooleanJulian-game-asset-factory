@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "asset_id": "sprite_testmaker_badge",
+  "name": "Testmaker Badge",
+  "profile": "icon",
+  "description": "Synthetic flat badge icon for 2D pipeline tests. Not production art.",
+  "sources": [
+    {
+      "source_id": "synthetic_test",
+      "kind": "generated",
+      "note": "Synthetic fixture for tests only."
+    }
+  ],
+  "tags": ["test", "ui"],
+  "export_targets": ["image", "thumbnail", "specification", "manifest", "qa_report"],
+  "notes": ["Synthetic fixture for tests only."]
+}

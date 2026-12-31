@@ -25,9 +25,11 @@ from tbj_asset_factory.core.batch import load_manifest, run_batch
 from tbj_asset_factory.core.production import ProductionError, produce_geometry, produce_latest_reference
 from tbj_asset_factory.pipelines.vehicle.geometry import GeometryError
 from tbj_asset_factory.pipelines.vehicle.reference import OutputConflictError
+from tbj_asset_factory.core.jobs import JobError, run_asset_job
+from tbj_asset_factory.core.project_profiles import check_export_config
+from tbj_asset_factory.core.publishing import PublishError, publish_asset
 from tbj_asset_factory.core.state import InvalidTransition
 from tbj_asset_factory.dashboard.server import DEFAULT_PORT
-from tbj_asset_factory.core.vehicle_jobs import run_vehicle_job
 from tbj_asset_factory.providers.render import RenderedViewProvider
 from tbj_asset_factory.storage.jobs import JobStore, JobStoreError
 from tbj_asset_factory.core.style_resolver import StyleResolutionError
@@ -86,7 +88,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     dashboard_serve.add_argument("--port", type=int, default=DEFAULT_PORT)
 
-    job = commands.add_parser("job", help="orchestrated vehicle run: research, geometry, reference, review")
+    publish = commands.add_parser("publish", help="export an approved version into its game's configured destination")
+    publish.add_argument("asset_id")
+    publish.add_argument("--project", default=None, help="project slug for shared assets")
+    publish.add_argument("--dry-run", action="store_true", help="check and report what would be written, without writing")
+    publish.add_argument(
+        "--destination",
+        type=Path,
+        default=None,
+        help="game checkout to publish into (default: the project's TBJ_DEST_<PROJECT> environment variable)",
+    )
+
+    job = commands.add_parser("job", help="orchestrated asset run for a category pipeline (vehicle, sprite)")
     job_actions = job.add_subparsers(dest="action", required=True)
     job_run = job_actions.add_parser("run", help="run or resume the job for an asset's latest version")
     job_run.add_argument("asset_id")
@@ -137,6 +150,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         OutputConflictError,
         BlenderError,
         JobStoreError,
+        JobError,
+        PublishError,
         InvalidTransition,
         CliError,
     ) as exc:
@@ -166,6 +181,8 @@ def _dispatch(args: argparse.Namespace, settings: Settings) -> int:
             return _asset_decide(settings, args.asset_id, decision, args.actor, args.reason)
     if args.command == "dashboard" and args.action == "serve":
         return _dashboard_serve(settings, args.port)
+    if args.command == "publish":
+        return _publish(settings, args.asset_id, args.project, args.dry_run, args.destination)
     if args.command == "job":
         if args.action == "run":
             return _job_run(settings, args.asset_id)
@@ -221,11 +238,35 @@ def _dashboard_serve(settings: Settings, port: int) -> int:
     return 0
 
 
+def _publish(settings: Settings, asset_id: str, project: str | None, dry_run: bool, destination: Path | None) -> int:
+    repository = _open_repository(settings)
+    result = publish_asset(
+        settings,
+        repository,
+        asset_id,
+        project=project,
+        dry_run=dry_run,
+        destination=destination,
+    )
+    root = f"{result.destination_root}/" if result.destination_root else ""
+    if result.status == "already_published":
+        print(
+            f"already published: {result.asset_id} v{result.version_number} to {result.project} "
+            f"at {result.destination_path}"
+        )
+        return 0
+    verb = "would publish" if result.status == "dry_run" else "published"
+    prefix = "dry-run: " if result.status == "dry_run" else ""
+    print(f"{prefix}{verb}: {result.asset_id} v{result.version_number} to {result.project} at {root}{result.destination_path}")
+    print(f"  files: {', '.join(result.files)}")
+    print(f"  destination ref: {result.destination_ref or 'none'}")
+    return 0
+
+
 def _job_run(settings: Settings, asset_id: str) -> int:
     repository = _open_repository(settings)
     providers = load_providers(settings)
-    runner = BlenderRunner.locate()
-    result = run_vehicle_job(settings, repository, providers, runner, asset_id)
+    result = run_asset_job(settings, repository, providers, asset_id)
     print(f"{result.state}: {result.asset_id} v{result.version_number}. {result.message}")
     if result.ran or result.reused:
         print(f"ran: {', '.join(result.ran) or '-'}; reused: {', '.join(result.reused) or '-'}")
@@ -321,6 +362,10 @@ def _styles_validate(settings: Settings) -> int:
                 print(f"  override {override.path} ({override.layer}): {override.previous!r} -> {override.value!r}")
             if binding is not None:
                 for problem in binding.check_style(resolved):
+                    print(f"  invalid: {problem}")
+                    failures += 1
+            if project is not None:
+                for problem in check_export_config(resolved):
                     print(f"  invalid: {problem}")
                     failures += 1
 

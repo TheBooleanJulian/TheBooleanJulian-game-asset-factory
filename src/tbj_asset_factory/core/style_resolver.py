@@ -22,6 +22,10 @@ class StyleIssue:
     message: str
 
 
+# Project layers carry a game's export settings only. They may not refine geometry or image rules.
+PROJECT_OVERRIDABLE = frozenset({"export"})
+
+
 class StyleResolutionError(ValueError):
     """One or more layers tried to change something they may not change."""
 
@@ -99,6 +103,15 @@ def resolve_style(
             elif section not in overridable:
                 issues.append(
                     StyleIssue(label, section, "not_overridable", f"'{section}' is not an overridable section")
+                )
+            elif layer.layer.value == "project" and section not in PROJECT_OVERRIDABLE:
+                issues.append(
+                    StyleIssue(
+                        label,
+                        section,
+                        "project_export_only",
+                        f"project layers may only set export settings; '{section}' belongs to the category layer",
+                    )
                 )
             else:
                 target = effective.setdefault(section, {})

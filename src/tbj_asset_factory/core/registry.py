@@ -10,10 +10,18 @@ from pydantic import BaseModel
 
 from tbj_asset_factory.config import Settings
 from tbj_asset_factory.contracts.common import AssetRecord
+from tbj_asset_factory.contracts.sprite import SpriteSpec
 from tbj_asset_factory.contracts.vehicle import VehicleSpec
+from tbj_asset_factory.core import vehicle_jobs
+from tbj_asset_factory.core.exporting import CollectedExport, ExportInput
 from tbj_asset_factory.core.ids import category_of
+from tbj_asset_factory.core.jobs import JobContext, JobPlan
 from tbj_asset_factory.core.style_resolver import ResolvedStyle
 from tbj_asset_factory.core.styles import global_style_hash, load_global_style, resolve_for
+from tbj_asset_factory.pipelines.sprite import export as sprite_export
+from tbj_asset_factory.pipelines.sprite import jobs as sprite_jobs
+from tbj_asset_factory.pipelines.sprite import specification as sprite
+from tbj_asset_factory.pipelines.vehicle import export as vehicle_export
 from tbj_asset_factory.pipelines.vehicle import reference as vehicle_reference
 from tbj_asset_factory.pipelines.vehicle import specification as vehicle
 from tbj_asset_factory.storage.repository import AssetRepository, RegistrationResult, VersionSubmission
@@ -43,6 +51,8 @@ class CategoryBinding:
     check_style: Callable[[ResolvedStyle], list[str]]
     to_record: Callable[[Any, str | None, ResolvedStyle], AssetRecord]
     describe: Callable[[Any, ResolvedStyle], list[str]]
+    plan_job: Callable[[JobContext], JobPlan] | None = None
+    collect_export: Callable[[ExportInput], CollectedExport] | None = None
 
 
 def _vehicle_style_checks(style: ResolvedStyle) -> list[str]:
@@ -57,6 +67,18 @@ BINDINGS: dict[str, CategoryBinding] = {
         check_style=_vehicle_style_checks,
         to_record=vehicle.to_asset_record,
         describe=vehicle.describe,
+        plan_job=vehicle_jobs.plan_vehicle_job,
+        collect_export=vehicle_export.collect_export,
+    ),
+    sprite.CATEGORY: CategoryBinding(
+        pipeline=sprite.PIPELINE,
+        spec_model=SpriteSpec,
+        check=sprite.check_against_style,
+        check_style=sprite.check_style_profiles,
+        to_record=sprite.to_asset_record,
+        describe=sprite.describe,
+        plan_job=sprite_jobs.plan_sprite_job,
+        collect_export=sprite_export.collect_export,
     ),
 }
 

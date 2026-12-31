@@ -1,0 +1,10 @@
+# Dimension layer for 2D assets. Applies to every 2D category before the category layer.
+layer: dimension
+name: "2d"
+sections:
+  image:
+    colour_space: sRGB
+    format: PNG
+    bit_depth: 8
+    min_canvas_px: 16
+    max_canvas_px: 4096

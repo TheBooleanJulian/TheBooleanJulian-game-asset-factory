@@ -47,7 +47,12 @@ class MockImageProvider:
     model = "placeholder-v1"
 
     def generate(self, request: ImageRequest) -> ImageResult:
-        image = draw_placeholder(request.view, (request.width, request.height))
+        if request.transparent or request.view == "sprite":
+            from tbj_asset_factory.processors.sprite import placeholder_icon
+
+            image = placeholder_icon((request.width, request.height))
+        else:
+            image = draw_placeholder(request.view, (request.width, request.height))
         buffer = io.BytesIO()
         image.save(buffer, format="PNG")
         return ImageResult(png=buffer.getvalue(), provider=self.name, model=self.model)
