@@ -184,6 +184,21 @@ class ApprovalRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime)
 
 
+class PublicationRow(Base):
+    """Append-only record of an approved version published into a game project's destination."""
+
+    __tablename__ = "publications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    asset_version_id: Mapped[int] = mapped_column(ForeignKey("asset_versions.id", ondelete="RESTRICT"))
+    project_slug: Mapped[str] = mapped_column(ForeignKey("projects.slug", ondelete="RESTRICT"))
+    destination_path: Mapped[str] = mapped_column(String(512))
+    bundle_digest: Mapped[str] = mapped_column(String(64))
+    manifest_sha256: Mapped[str] = mapped_column(String(64))
+    destination_ref: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    published_at: Mapped[datetime] = mapped_column(DateTime)
+
+
 class ProviderRow(Base):
     """Provider references. Holds names of environment variables only, never secret values."""
 

@@ -72,6 +72,16 @@ def test_layer_cannot_introduce_a_non_overridable_section() -> None:
     assert excinfo.value.issues[0].code == "not_overridable"
 
 
+def test_project_layer_cannot_override_category_sections() -> None:
+    with pytest.raises(StyleResolutionError) as excinfo:
+        _resolve(_layer("project", "straits_run", {"geometry": {"units": "feet"}}))
+
+    issue = excinfo.value.issues[0]
+    assert issue.code == "project_export_only"
+    assert issue.layer == "project:straits_run"
+    assert issue.section == "geometry"
+
+
 def test_duplicate_layer_kind_is_rejected() -> None:
     with pytest.raises(StyleResolutionError) as excinfo:
         _resolve(

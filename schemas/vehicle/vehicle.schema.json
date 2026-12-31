@@ -19,6 +19,7 @@
     "Deliverable": {
       "enum": [
         "reference_sheet",
+        "image",
         "blend",
         "glb",
         "thumbnail",

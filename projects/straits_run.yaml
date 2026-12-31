@@ -6,4 +6,11 @@ sections:
   export:
     formats:
       - glb
+      - png
     metres_per_unit: 1.0
+    # Relative to the game checkout. The checkout path comes from TBJ_DEST_STRAITS_RUN, never from this file.
+    destination:
+      directory: public/assets/factory
+    godot:
+      import_root: res://assets/factory
+    thumbnail_px: 256

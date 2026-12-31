@@ -48,7 +48,7 @@ def test_migrations_match_orm_metadata(engine) -> None:
     assert differences == []
 
 
-def test_all_ten_tables_exist(engine) -> None:
+def test_all_eleven_tables_exist(engine) -> None:
     with engine.connect() as connection:
         names = {row[0] for row in connection.execute(text("SELECT name FROM sqlite_master WHERE type = 'table'"))}
     assert {
@@ -60,6 +60,7 @@ def test_all_ten_tables_exist(engine) -> None:
         "job_events",
         "artifacts",
         "approvals",
+        "publications",
         "style_versions",
         "providers",
     } <= names

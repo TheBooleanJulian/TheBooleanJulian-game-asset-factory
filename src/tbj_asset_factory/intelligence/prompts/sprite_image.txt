@@ -1,0 +1,5 @@
+A single flat 2D game sprite for the TBJ shared visual style.
+Asset: {name} ({asset_id}), profile {profile} ({width}x{height}, {background}).
+Description: {description}
+Stylised realism, simplified shapes, low visual noise, controlled saturation. Centred, clean silhouette.
+No text, badges, watermarks, people, scenery or decorative additions.
